@@ -99,6 +99,7 @@ main{max-width:480px;height:100vh;margin:0 auto;padding:5px;display:flex;flex-di
 .grid{flex-grow:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;overflow-y:auto;padding:6px 4px;align-content:start;-webkit-overflow-scrolling:touch}
 .n{width:100%;aspect-ratio:1;min-height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.05);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;background:#242f49;color:#8a99b5;opacity:0.78;display:flex;align-items:center;justify-content:center}
 .m{background:var(--ok);color:#fff;opacity:1;border-color:#86efac}
+.taken-other{background:#7f1d1d!important;color:#fca5a5!important;opacity:0.75!important;border-color:#ef4444!important;cursor:not-allowed}
 
 .md{position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
 .md>div{background:var(--card);border-radius:16px;padding:18px;max-width:350px;width:100%;text-align:center;border:1px solid rgba(255,255,255,0.12)}
@@ -240,9 +241,18 @@ textarea.input-field{resize:none;height:50px}
 </main>
 
 <script>
+// ==========================================
+// 1. የአንተ Telegram ID እና Firebase URL
+// ==========================================
+const ADMIN_TELEGRAM_IDS = ["9185291088"]; // የአንተ Telegram ID
+const FIREBASE_DB_URL = "https://sodo-bingo-default-rtdb.firebaseio.com";
+
+
 const $=q=>document.querySelector(q),NC=600,MAX=4,STK=10;
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 let uid="",tgName="",tgUsername="",tgId="",balance=0,selectedCards=[];
+let allTakenCards = {}; // { "5": { uid, username }, ... }
+let activePlayersMap = {}; // { uid: { username, cardCount, lastSeen } }
 let pendingDeposits = [];
 let pendingWithdraws = [];
 let winnerHistory = [];
@@ -262,10 +272,64 @@ let currentGameCode = "";
 let bonusAmount = 1000;
 let audioCtx = null;
 let soundEnabled = true;
+let syncTimer = null;
+let lastAnnouncedBall = null;
+let roundStartTimestamp = null;
+let serverPoolOrder = [];
+let winnerDeclaredForRound = false;
 
 const R=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-// የ 12 ሰዓት የአሸናፊዎች መዝገብ አስተዳደር
+function isCurrentUserAdmin() {
+  const currentId = String(tgId || "").trim();
+  return currentId !== "" && ADMIN_TELEGRAM_IDS.includes(currentId);
+}
+
+function hasFirebase() {
+  return FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("https://") && !FIREBASE_DB_URL.includes("YOUR_FIREBASE_DATABASE_URL");
+}
+
+async function fbGet(path) {
+  if (!hasFirebase()) return null;
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}${path}.json`);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) { return null; }
+}
+
+async function fbSet(path, data) {
+  if (!hasFirebase()) return false;
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    return res.ok;
+  } catch (_) { return false; }
+}
+
+async function fbPatch(path, data) {
+  if (!hasFirebase()) return false;
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    return res.ok;
+  } catch (_) { return false; }
+}
+
+async function fbDelete(path) {
+  if (!hasFirebase()) return false;
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, { method: "DELETE" });
+    return res.ok;
+  } catch (_) { return false; }
+}
+
 function loadWinnerHistory() {
   try {
     const raw = localStorage.getItem('sodo_winner_history_12h');
@@ -283,9 +347,7 @@ function loadWinnerHistory() {
     } else {
       winnerHistory = Array.isArray(parsed.items) ? parsed.items : [];
     }
-  } catch (_) {
-    winnerHistory = [];
-  }
+  } catch (_) { winnerHistory = []; }
 }
 
 function saveWinnerHistory(cycleStartOverride) {
@@ -297,10 +359,7 @@ function saveWinnerHistory(cycleStartOverride) {
       if (parsed && parsed.cycleStart) existingStart = Number(parsed.cycleStart);
     }
     const cycleStart = cycleStartOverride || existingStart;
-    localStorage.setItem('sodo_winner_history_12h', JSON.stringify({
-      cycleStart: cycleStart,
-      items: winnerHistory
-    }));
+    localStorage.setItem('sodo_winner_history_12h', JSON.stringify({ cycleStart: cycleStart, items: winnerHistory }));
   } catch (_) {}
 }
 
@@ -340,16 +399,10 @@ function ensureAudioContext() {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
-  } catch (_) {
-    return null;
-  }
+  } catch (_) { return null; }
 }
 
 function syncSoundButtonUI() {
@@ -420,25 +473,21 @@ function speakAmharicFallback(text) {
   } catch (_) {}
 }
 
-// ከአንድ ፎልደር ውስጥ በራሱ (.mp3) እንዲፈልግ እና እንዲያጫውት
 function playFromFolderCandidates(candidates, index, speechText) {
   if (!soundEnabled) return;
   if (index >= candidates.length) {
     speakAmharicFallback(speechText);
     return;
   }
-
   const path = candidates[index];
   const snd = new Audio(path);
   snd.volume = 1.0;
-
   let handled = false;
   const tryNext = () => {
     if (handled) return;
     handled = true;
     playFromFolderCandidates(candidates, index + 1, speechText);
   };
-
   snd.onerror = tryNext;
   snd.play().catch(tryNext);
 }
@@ -446,23 +495,13 @@ function playFromFolderCandidates(candidates, index, speechText) {
 function playBallSound(ballNum) {
   if (!soundEnabled) return;
   const fileName = getBallFileName(ballNum);
-  const candidates = [
-    `./${fileName}`,
-    fileName,
-    `./audio/${fileName}`,
-    `audio/${fileName}`
-  ];
+  const candidates = [`./${fileName}`, fileName, `./audio/${fileName}`, `audio/${fileName}`];
   playFromFolderCandidates(candidates, 0, getAmharicSpeechText(ballNum));
 }
 
 function playWinSound() {
   if (!soundEnabled) return;
-  const candidates = [
-    './bingo.mp3',
-    'bingo.mp3',
-    './audio/bingo.mp3',
-    'audio/bingo.mp3'
-  ];
+  const candidates = ['./bingo.mp3', 'bingo.mp3', './audio/bingo.mp3', 'audio/bingo.mp3'];
   playFromFolderCandidates(candidates, 0, 'ቢንጎ አሸንፈዋል');
 }
 
@@ -512,7 +551,7 @@ function initBotRegisteredPlayer() {
     tgId = '';
   }
 
-  uid = tgId ? "tg_" + tgId : "tg_" + tgUsername;
+  uid = tgId ? "tg_" + tgId : "tg_" + tgUsername.replace(/[^a-zA-Z0-9_]/g, '_');
 
   if (!isNaN(urlBal) && isFinite(urlBal) && urlBal >= 0) {
     balance = Math.round(urlBal * 100) / 100;
@@ -536,8 +575,15 @@ function renderCardNumberGrid() {
   if (!gridEl) return;
   gridEl.innerHTML = Array.from({ length: NC }, (_, i) => {
     const no = i + 1;
-    const isSel = selectedCards.includes(no);
-    return `<button type="button" class="n${isSel ? ' m' : ''}" data-no="${no}">${no}</button>`;
+    const isMine = selectedCards.includes(no);
+    const takenInfo = allTakenCards[String(no)];
+    const isTakenByOther = !isMine && takenInfo && takenInfo.uid !== uid;
+
+    let cls = 'n';
+    if (isMine) cls += ' m';
+    else if (isTakenByOther) cls += ' taken-other';
+
+    return `<button type="button" class="${cls}" data-no="${no}">${no}</button>`;
   }).join('');
 }
 
@@ -566,6 +612,7 @@ function getBallLetter(n) {
 let pressTimer;
 window.addEventListener('touchstart', () => {
   ensureAudioContext();
+  if (!isCurrentUserAdmin()) return;
   pressTimer = setTimeout(() => { openAdmin(); }, 3000);
 });
 window.addEventListener('touchend', () => { clearTimeout(pressTimer); });
@@ -574,16 +621,15 @@ window.addEventListener('click', () => { ensureAudioContext(); }, { passive: tru
 window.addEventListener('DOMContentLoaded', () => {
   loadWinnerHistory();
   setInterval(checkAndReset12HourWinners, 60000);
-  renderCardNumberGrid();
   const savedBonus = parseFloat(localStorage.getItem('sodo_game_bonus'));
   if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus >= 0) {
     bonusAmount = Math.round(savedBonus * 100) / 100;
   }
   initBotRegisteredPlayer();
+  renderCardNumberGrid();
   updateUI();
+  startMultiplayerSync();
 });
-
-renderCardNumberGrid();
 
 function showNotify(title, msg, color='#22c55e'){
   $('#notify-title').textContent = title;
@@ -610,6 +656,7 @@ function updateBalance(newBal){
 }
 
 function openAdmin(){
+  if (!isCurrentUserAdmin()) return;
   checkAndReset12HourWinners();
   const pin = prompt('የአስተዳዳሪ ፒን ኮድ ያስገቡ:');
   if(pin === '1234') {
@@ -621,6 +668,7 @@ function openAdmin(){
 }
 
 function switchAdminTab(tab){
+  if (!isCurrentUserAdmin()) return;
   checkAndReset12HourWinners();
   adminTab = tab;
   $('#tab-dep').className = tab === 'dep' ? 'tab-btn active' : 'tab-btn';
@@ -678,15 +726,20 @@ function submitWithdraw(){
 }
 
 function saveAdminBonus(){
+  if (!isCurrentUserAdmin()) return;
   const val = parseFloat($('#admin-bonus-input').value);
   if(isNaN(val) || val < 0) return alert('ትክክለኛ የቦነስ መጠን ያስገቡ');
   bonusAmount = Math.round(val * 100) / 100;
   localStorage.setItem('sodo_game_bonus', String(bonusAmount));
+  if (hasFirebase()) {
+    fbPatch('/sodo_bingo_room/game', { bonus: bonusAmount });
+  }
   updateUI();
   showNotify('Bonus ተቀይሯል', `የጨዋታው Bonus ወደ ${bonusAmount} ብር ተስተካክሏል።`);
 }
 
 function renderAdminRequests(){
+  if (!isCurrentUserAdmin()) return;
   const list = $('#admin-req-list');
   if(adminTab === 'dep') {
     if(pendingDeposits.length === 0){
@@ -738,6 +791,7 @@ function renderAdminRequests(){
 }
 
 function approveDeposit(id){
+  if (!isCurrentUserAdmin()) return;
   const idx = pendingDeposits.findIndex(d => d.id === id);
   if(idx > -1) {
     const req = pendingDeposits[idx];
@@ -749,6 +803,7 @@ function approveDeposit(id){
 }
 
 function approveWithdraw(id){
+  if (!isCurrentUserAdmin()) return;
   const idx = pendingWithdraws.findIndex(w => w.id === id);
   if(idx > -1) {
     const req = pendingWithdraws[idx];
@@ -758,7 +813,7 @@ function approveWithdraw(id){
   }
 }
 
-$('#grid').onclick=e=>{
+$('#grid').onclick = async e => {
   ensureAudioContext();
   if(isGameRunning) return;
   const btn = e.target.closest('button[data-no]');
@@ -766,38 +821,99 @@ $('#grid').onclick=e=>{
   const no = +btn.dataset.no;
   if(!no) return;
 
-  const idx = selectedCards.indexOf(no);
-  if(idx > -1) {
-    selectedCards.splice(idx, 1);
+  const takenInfo = allTakenCards[String(no)];
+  const isMine = selectedCards.includes(no);
+
+  if (!isMine && takenInfo && takenInfo.uid !== uid) {
+    return alert(`ካርቴላ ${no} በሌላ ተጫዋች (${takenInfo.username || 'Player'}) ተይዟል!`);
+  }
+
+  if (isMine) {
+    selectedCards = selectedCards.filter(c => c !== no);
     updateBalance(Number(balance) + STK);
-    btn.className = 'n';
+    delete allTakenCards[String(no)];
+    if (hasFirebase()) await fbDelete(`/sodo_bingo_room/cards/${no}`);
   } else {
-    if(selectedCards.length >= MAX) {
+    if (selectedCards.length >= MAX) {
       return alert('እስከ 4 ካርቴላዎች ብቻ መምረጥ ይቻላል!');
     }
-    if(balance < STK) return alert(`በቂ ቀሪ ሒሳብ የለዎትም! (መደብ ${STK} ብር ነው)`);
+    if (balance < STK) {
+      return alert(`በቂ ቀሪ ሒሳብ የለዎትም! (መደብ ${STK} ብር ነው)`);
+    }
     selectedCards.push(no);
     updateBalance(Number(balance) - STK);
-    btn.className = 'n m';
+    allTakenCards[String(no)] = { uid: uid, username: tgUsername };
+    if (hasFirebase()) {
+      await fbSet(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
+    }
   }
 
+  await pushMyPresence();
+
+  if (!hasFirebase()) {
+    if(selectedCards.length > 0 && !isCountingDown && !isGameRunning) {
+      startCountdown();
+    } else if(selectedCards.length === 0 && isCountingDown) {
+      clearInterval(countdownInterval);
+      isCountingDown = false;
+      timeLeft = 30;
+      $('#st-timer').textContent = timeLeft + 's';
+    }
+  } else {
+    await ensureSharedCountdownStarted();
+  }
+
+  renderCardNumberGrid();
   updateUI();
-
-  if(selectedCards.length > 0 && !isCountingDown && !isGameRunning) {
-    startCountdown();
-  } else if(selectedCards.length === 0 && isCountingDown) {
-    clearInterval(countdownInterval);
-    isCountingDown = false;
-    timeLeft = 30;
-    $('#st-timer').textContent = timeLeft + 's';
-  }
 };
+
+async function pushMyPresence() {
+  if (!hasFirebase()) return;
+  await fbSet(`/sodo_bingo_room/players/${uid}`, {
+    uid: uid,
+    username: tgUsername,
+    cardCount: selectedCards.length,
+    lastSeen: Date.now()
+  });
+}
+
+async function ensureSharedCountdownStarted() {
+  if (!hasFirebase()) return;
+  const gameState = await fbGet('/sodo_bingo_room/game');
+  const now = Date.now();
+  const totalSelected = Object.keys(allTakenCards).length;
+
+  if (totalSelected > 0 && (!gameState || gameState.status === 'idle' || !gameState.countdownEnd)) {
+    const newCode = generateGameCode();
+    let pool = [];
+    for (let i = 1; i <= 75; i++) pool.push(i);
+    pool.sort(() => Math.random() - 0.5);
+
+    await fbSet('/sodo_bingo_room/game', {
+      status: 'countdown',
+      gameCode: newCode,
+      countdownEnd: now + 30000,
+      roundStart: null,
+      pool: pool,
+      bonus: bonusAmount,
+      winnerDeclared: false
+    });
+  }
+}
+
+function buildShuffledPool() {
+  let pool = [];
+  for (let i = 1; i <= 75; i++) pool.push(i);
+  pool.sort(() => Math.random() - 0.5);
+  return pool;
+}
 
 function startCountdown() {
   isCountingDown = true;
   timeLeft = 30;
   $('#st-timer').textContent = timeLeft + 's';
 
+  clearInterval(countdownInterval);
   countdownInterval = setInterval(() => {
     timeLeft--;
     $('#st-timer').textContent = timeLeft + 's';
@@ -814,13 +930,26 @@ function startCountdown() {
 }
 
 function getDerashAmount() {
-  let totalRev = selectedCards.length * STK;
+  const totalCardsInRound = hasFirebase() ? Object.keys(allTakenCards).length : selectedCards.length;
+  let totalRev = totalCardsInRound * STK;
   let adminCut = totalRev * 0.2;
   return Math.max(0, totalRev - adminCut);
 }
 
+function getActivePlayersCount() {
+  if (!hasFirebase()) return selectedCards.length > 0 ? 1 : 0;
+  const now = Date.now();
+  let count = 0;
+  Object.values(activePlayersMap || {}).forEach(p => {
+    if (p && (now - (p.lastSeen || 0) < 15000) && (p.cardCount || 0) > 0) {
+      count++;
+    }
+  });
+  return Math.max(count, selectedCards.length > 0 ? 1 : 0);
+}
+
 function updateUI() {
-  let playerCount = selectedCards.length > 0 ? 1 : 0;
+  let playerCount = getActivePlayersCount();
   let derash = getDerashAmount();
 
   $('#st-players').textContent = playerCount;
@@ -831,7 +960,7 @@ function updateUI() {
   $('#livegame-stats').hidden = !isGameRunning;
 
   if(isGameRunning) {
-    $('#lv-game-code').textContent = currentGameCode;
+    $('#lv-game-code').textContent = currentGameCode || '–';
     $('#lv-derash').textContent = derash.toFixed(2);
     $('#lv-bonus').textContent = bonusAmount;
     $('#lv-players').textContent = playerCount;
@@ -993,21 +1122,21 @@ function renderGameLayout() {
 function beginAutoGame() {
   if(selectedCards.length === 0) return;
   ensureAudioContext();
-  currentGameCode = generateGameCode();
+  if (!currentGameCode) currentGameCode = generateGameCode();
   isGameRunning = true;
   isCountingDown = false;
   drawnBalls = [];
+  lastAnnouncedBall = null;
   winningIndicesPerCard = {};
   winningLineTypeDesc = {};
   winningBallNum = null;
   gameLayoutInitialized = false;
   updateUI();
 
-  let allNums = [];
-  for(let i=1; i<=75; i++) allNums.push(i);
-  allNums.sort(() => Math.random() - 0.5);
+  let allNums = (serverPoolOrder && serverPoolOrder.length === 75) ? serverPoolOrder.slice() : buildShuffledPool();
 
   let ballIndex = 0;
+  clearInterval(gameInterval);
   gameInterval = setInterval(() => {
     if(ballIndex >= allNums.length) {
       clearInterval(gameInterval);
@@ -1015,11 +1144,118 @@ function beginAutoGame() {
     }
     let currentBall = allNums[ballIndex++];
     drawnBalls.push(currentBall);
-    playBallSound(currentBall);
+    if (lastAnnouncedBall !== currentBall) {
+      lastAnnouncedBall = currentBall;
+      playBallSound(currentBall);
+    }
     updateUI();
-
     checkWinCondition();
   }, 2500);
+}
+
+function startSynchronizedRoundFromServer(gameState) {
+  if (isGameRunning || selectedCards.length === 0) return;
+  ensureAudioContext();
+  currentGameCode = gameState.gameCode || generateGameCode();
+  serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool : buildShuffledPool();
+  roundStartTimestamp = Number(gameState.roundStart) || Date.now();
+  if (typeof gameState.bonus === 'number') {
+    bonusAmount = gameState.bonus;
+  }
+
+  isGameRunning = true;
+  isCountingDown = false;
+  winningIndicesPerCard = {};
+  winningLineTypeDesc = {};
+  winningBallNum = null;
+  gameLayoutInitialized = false;
+  lastAnnouncedBall = null;
+
+  clearInterval(gameInterval);
+  gameInterval = setInterval(() => {
+    if (!isGameRunning) return;
+    const elapsedSec = Math.floor((Date.now() - roundStartTimestamp) / 1000);
+    const countToShow = Math.max(0, Math.min(serverPoolOrder.length, Math.floor(elapsedSec / 2.5) + 1));
+    const nextBalls = serverPoolOrder.slice(0, countToShow);
+
+    if (nextBalls.length > 0 && nextBalls.length !== drawnBalls.length) {
+      drawnBalls = nextBalls;
+      const newest = drawnBalls[drawnBalls.length - 1];
+      if (newest !== lastAnnouncedBall) {
+        lastAnnouncedBall = newest;
+        playBallSound(newest);
+      }
+      updateUI();
+      checkWinCondition();
+    }
+  }, 400);
+}
+
+function startMultiplayerSync() {
+  if (!hasFirebase()) return;
+  clearInterval(syncTimer);
+
+  const poll = async () => {
+    await pushMyPresence();
+
+    const roomData = await fbGet('/sodo_bingo_room');
+    if (!roomData) return;
+
+    allTakenCards = roomData.cards || {};
+    activePlayersMap = roomData.players || {};
+
+    selectedCards = selectedCards.filter(cNo => {
+      const info = allTakenCards[String(cNo)];
+      return info && info.uid === uid;
+    });
+
+    if (!isGameRunning) {
+      renderCardNumberGrid();
+    }
+
+    const g = roomData.game || null;
+    if (g && typeof g.bonus === 'number') {
+      bonusAmount = g.bonus;
+    }
+
+    if (!isGameRunning && g && g.status === 'countdown' && g.countdownEnd) {
+      const rem = Math.max(0, Math.ceil((Number(g.countdownEnd) - Date.now()) / 1000));
+      timeLeft = rem;
+      isCountingDown = rem > 0;
+      $('#st-timer').textContent = rem + 's';
+      if (rem >= 1 && rem <= 3 && selectedCards.length > 0) {
+        playCountdownTickTone();
+      }
+      if (rem <= 0 && selectedCards.length > 0) {
+        if (!g.roundStart) {
+          await fbPatch('/sodo_bingo_room/game', {
+            status: 'playing',
+            roundStart: Date.now()
+          });
+        }
+        const refreshed = await fbGet('/sodo_bingo_room/game');
+        startSynchronizedRoundFromServer(refreshed || g);
+      }
+    } else if (!isGameRunning && g && g.status === 'playing' && g.roundStart && selectedCards.length > 0) {
+      startSynchronizedRoundFromServer(g);
+    } else if (!isGameRunning && (!g || g.status === 'idle') && selectedCards.length > 0) {
+      await ensureSharedCountdownStarted();
+    }
+
+    if (isGameRunning && g && g.status === 'finished') {
+      clearInterval(gameInterval);
+      isGameRunning = false;
+      selectedCards = [];
+      drawnBalls = [];
+      gameLayoutInitialized = false;
+      renderCardNumberGrid();
+    }
+
+    updateUI();
+  };
+
+  poll();
+  syncTimer = setInterval(poll, 1200);
 }
 
 function checkWinCondition() {
@@ -1069,7 +1305,14 @@ function getWinningLineData(cId) {
   return { idxs: [], desc: '' };
 }
 
-function handleWinners(winners) {
+async function handleWinners(winners) {
+  if (winnerDeclaredForRound) return;
+  winnerDeclaredForRound = true;
+
+  if (hasFirebase()) {
+    await fbPatch('/sodo_bingo_room/game', { status: 'finished' });
+  }
+
   let derashPool = getDerashAmount();
   let derashPerWinner = derashPool / winners.length;
   let bonusVal = Number(bonusAmount) || 0;
@@ -1131,21 +1374,40 @@ function handleWinners(winners) {
 
   updateBalance(Number(balance) + Number(totalAwarded));
 
-  setTimeout(() => {
+  setTimeout(async () => {
     $('#winner-modal').hidden = true;
+    if (hasFirebase()) {
+      await fbDelete('/sodo_bingo_room/cards');
+      await fbSet('/sodo_bingo_room/game', {
+        status: 'idle',
+        gameCode: '',
+        countdownEnd: null,
+        roundStart: null,
+        pool: null,
+        bonus: bonusAmount,
+        winnerDeclared: false
+      });
+    }
     resetGame();
   }, 6000);
 }
 
 function resetGame() {
+  clearInterval(gameInterval);
+  clearInterval(countdownInterval);
   isGameRunning = false;
   isCountingDown = false;
+  winnerDeclaredForRound = false;
   selectedCards = [];
+  allTakenCards = {};
   drawnBalls = [];
+  lastAnnouncedBall = null;
   winningIndicesPerCard = {};
   winningLineTypeDesc = {};
   winningBallNum = null;
   currentGameCode = "";
+  roundStartTimestamp = null;
+  serverPoolOrder = [];
   gameLayoutInitialized = false;
   timeLeft = 30;
   $('#st-timer').textContent = timeLeft + 's';
