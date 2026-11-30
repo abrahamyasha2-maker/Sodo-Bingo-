@@ -59,7 +59,7 @@ main{max-width:480px;height:100vh;margin:0 auto;padding:5px;display:flex;flex-di
 .scrollable-cards-container{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:3px;flex-grow:1;min-height:0;-webkit-overflow-scrolling:touch}
 
 .card-preview-box{background:var(--card);border-radius:8px;padding:7px;border:1px solid rgba(255,255,255,0.14);display:flex;flex-direction:column;flex-shrink:0}
-.card-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.card-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;min-height:18px}
 .mini-card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .mini-header{font-size:10px;font-weight:800;text-align:center;padding:2px 0;border-radius:3px}
 .mini-cell{background:var(--cell);color:var(--ink);font-size:12px;text-align:center;padding:6px 0;border-radius:3px;font-weight:800;line-height:1.1}
@@ -93,7 +93,7 @@ main{max-width:480px;height:100vh;margin:0 auto;padding:5px;display:flex;flex-di
   border: 1px solid #4ade80 !important;
 }
 
-.lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px;overflow-y:auto;max-height:210px;padding-right:2px}
+.lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px;overflow-y:auto;max-height:210px;padding-right:2px;-webkit-overflow-scrolling:touch}
 
 #number-selection-container{flex-grow:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .grid{flex-grow:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;overflow-y:auto;padding:6px 4px;align-content:start;-webkit-overflow-scrolling:touch}
@@ -281,6 +281,9 @@ let localCountdownDeadline = null;
 let lastCardPickTs = 0;
 let isUserScrollingGrid = false;
 let gridScrollEndTimer = null;
+let isUserScrollingPreview = false;
+let previewScrollEndTimer = null;
+let renderedPreviewKey = "";
 
 const R=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
@@ -576,14 +579,26 @@ function initBotRegisteredPlayer() {
 
 function bindGridScrollLock() {
   const g = $('#grid');
-  if (!g) return;
-  g.addEventListener('scroll', () => {
-    isUserScrollingGrid = true;
-    clearTimeout(gridScrollEndTimer);
-    gridScrollEndTimer = setTimeout(() => {
-      isUserScrollingGrid = false;
-    }, 600);
-  }, { passive: true });
+  if (g) {
+    g.addEventListener('scroll', () => {
+      isUserScrollingGrid = true;
+      clearTimeout(gridScrollEndTimer);
+      gridScrollEndTimer = setTimeout(() => {
+        isUserScrollingGrid = false;
+      }, 800);
+    }, { passive: true });
+  }
+
+  const p = $('#selected-cards-preview-container');
+  if (p) {
+    p.addEventListener('scroll', () => {
+      isUserScrollingPreview = true;
+      clearTimeout(previewScrollEndTimer);
+      previewScrollEndTimer = setTimeout(() => {
+        isUserScrollingPreview = false;
+      }, 800);
+    }, { passive: true });
+  }
 }
 
 function renderCardNumberGrid() {
@@ -1017,18 +1032,30 @@ function updateUI() {
 
 function renderLobbyPreview() {
   const container = $('#selected-cards-preview-container');
+  if(!container) return;
+
   if(isGameRunning || selectedCards.length === 0) {
+    renderedPreviewKey = "";
     container.innerHTML = '';
     container.hidden = true;
     return;
   }
 
   container.hidden = false;
+  const nextKey = selectedCards.join(',');
+  if (renderedPreviewKey === nextKey && container.querySelector('.lobby-cards-2x2')) {
+    return;
+  }
+  if (isUserScrollingPreview && container.querySelector('.lobby-cards-2x2')) {
+    return;
+  }
+
+  renderedPreviewKey = nextKey;
   let cardsHtml = selectedCards.map(cId => {
     let nums = getCardNumbers(cId);
     return `
       <div class="card-preview-box">
-        <div class="card-title-row"><b style="font-size:11px;color:#f8fafc">${cId}</b></div>
+        <div class="card-title-row"><b style="font-size:12px;color:#4ade80">#${cId}</b></div>
         <div class="mini-card-grid">
           <div class="mini-header" style="color:#ef4444">B</div>
           <div class="mini-header" style="color:#eab308">I</div>
@@ -1471,6 +1498,7 @@ function resetGame() {
   roundStartTimestamp = null;
   serverPoolOrder = [];
   gameLayoutInitialized = false;
+  renderedPreviewKey = "";
   timeLeft = 30;
   $('#st-timer').textContent = timeLeft + 's';
   renderCardNumberGrid();
