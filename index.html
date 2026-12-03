@@ -1242,7 +1242,7 @@ function restartBallLoopWithCurrentSpeed() {
       playBallSound(currentBall);
     }
     updateUI();
-    scheduleWinCheckAfter1Sec();
+    scheduleWinCheckAfter2Sec();
   }, intervalMs);
 }
 
@@ -1265,14 +1265,13 @@ function beginAutoGame() {
   serverPoolOrder = buildShuffledPool();
   updateUI();
 
-  // የመጀመሪያውን ቁጥር ወዲያውኑ አውጥቶ ይጠራል
   const firstBall = serverPoolOrder.pop();
   if (typeof firstBall !== 'undefined') {
     drawnBalls.push(firstBall);
     lastAnnouncedBall = firstBall;
     playBallSound(firstBall);
     updateUI();
-    scheduleWinCheckAfter1Sec();
+    scheduleWinCheckAfter2Sec();
   }
 
   restartBallLoopWithCurrentSpeed();
@@ -1319,7 +1318,7 @@ function startSynchronizedRoundFromServer(gameState) {
         playBallSound(newest);
       }
       updateUI();
-      scheduleWinCheckAfter1Sec();
+      scheduleWinCheckAfter2Sec();
     }
   }, 500);
 }
@@ -1406,14 +1405,14 @@ function startMultiplayerSync() {
   syncTimer = setInterval(poll, 1200);
 }
 
-// ቁጥር ከተጠራ ከ 1 ሰከንድ በኋላ አሸናፊ መኖሩን ያረጋግጣል
-function scheduleWinCheckAfter1Sec() {
+// ቁጥር ከተጠራ ከ 2 ሰከንድ በኋላ አሸናፊ መኖሩን ያረጋግጣል
+function scheduleWinCheckAfter2Sec() {
   if (winnerDeclaredForRound || pendingWinData) return;
   clearTimeout(bingoDelayTimer);
   bingoDelayTimer = setTimeout(() => {
     if (!isGameRunning || winnerDeclaredForRound || pendingWinData) return;
     checkWinCondition();
-  }, 1000);
+  }, 2000);
 }
 
 function checkWinCondition() {
