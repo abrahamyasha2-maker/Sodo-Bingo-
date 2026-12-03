@@ -197,7 +197,7 @@ textarea.input-field{resize:none;height:50px}
     <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">
       <button class="tab-btn active" id="tab-dep" onclick="switchAdminTab('dep')">Deposit</button>
       <button class="tab-btn" id="tab-wd" onclick="switchAdminTab('wd')">Withdraw</button>
-      <button class="tab-btn" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus</button>
+      <button class="tab-btn" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Speed</button>
       <button class="tab-btn" id="tab-winners" onclick="switchAdminTab('winners')">Winners</button>
     </div>
     <div id="admin-req-list" style="max-height:220px;overflow-y:auto;margin-bottom:10px"></div>
@@ -260,6 +260,8 @@ let adminTab = 'dep';
 let currentDepositAmt = 0;
 let gameInterval = null;
 let countdownInterval = null;
+let bingoDelayTimer = null;
+let roundEndResetTimer = null;
 let drawnBalls = [];
 let isGameRunning = false;
 let isCountingDown = false;
@@ -270,6 +272,7 @@ let winningBallNum = null;
 let gameLayoutInitialized = false;
 let currentGameCode = "";
 let bonusAmount = 1000;
+let callIntervalSec = 6; // ነባሪ 6 ሰከንድ
 let audioCtx = null;
 let soundEnabled = true;
 let syncTimer = null;
@@ -277,6 +280,7 @@ let lastAnnouncedBall = null;
 let roundStartTimestamp = null;
 let serverPoolOrder = [];
 let winnerDeclaredForRound = false;
+let pendingWinData = null;
 let localCountdownDeadline = null;
 let lastCardPickTs = 0;
 let isUserScrollingGrid = false;
@@ -667,6 +671,10 @@ window.addEventListener('DOMContentLoaded', () => {
   if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus >= 0) {
     bonusAmount = Math.round(savedBonus * 100) / 100;
   }
+  const savedSpeed = parseInt(localStorage.getItem('sodo_call_interval_sec'), 10);
+  if ([4, 5, 6, 7, 8].includes(savedSpeed)) {
+    callIntervalSec = savedSpeed;
+  }
   initBotRegisteredPlayer();
   bindGridScrollLock();
   renderCardNumberGrid();
@@ -768,17 +776,30 @@ function submitWithdraw(){
   showNotify('ጥያቄው ተልኳል', `${tgUsername} (${account}) — የ ${amt.toFixed(2)} ብር የማውጫ ጥያቄዎ ተልኳል።`);
 }
 
-function saveAdminBonus(){
+function saveAdminBonusAndSpeed(){
   if (!isCurrentUserAdmin()) return;
   const val = parseFloat($('#admin-bonus-input').value);
+  const speedVal = parseInt($('#admin-speed-select').value, 10);
   if(isNaN(val) || val < 0) return alert('ትክክለኛ የቦነስ መጠን ያስገቡ');
+
   bonusAmount = Math.round(val * 100) / 100;
   localStorage.setItem('sodo_game_bonus', String(bonusAmount));
-  if (hasFirebase()) {
-    fbPatch('/sodo_bingo_room/game', { bonus: bonusAmount });
+
+  if ([4, 5, 6, 7, 8].includes(speedVal)) {
+    callIntervalSec = speedVal;
+    localStorage.setItem('sodo_call_interval_sec', String(callIntervalSec));
   }
+
+  if (hasFirebase()) {
+    fbPatch('/sodo_bingo_room/game', { bonus: bonusAmount, callIntervalSec: callIntervalSec });
+  }
+
+  if (isGameRunning && !pendingWinData) {
+    restartBallLoopWithCurrentSpeed();
+  }
+
   updateUI();
-  showNotify('Bonus ተቀይሯል', `የጨዋታው Bonus ወደ ${bonusAmount} ብር ተስተካክሏል።`);
+  showNotify('ተቀይሯል', `Bonus: ${bonusAmount} ብር | የጥሪ ፍጥነት: በየ ${callIntervalSec} ሰከንድ`);
 }
 
 function renderAdminRequests(){
@@ -813,8 +834,16 @@ function renderAdminRequests(){
     list.innerHTML = `
       <div class="admin-req-box">
         <b>የአሁኑ Bonus:</b> ${bonusAmount} ብር<br>
-        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:6px" value="${bonusAmount}" placeholder="አዲስ የ Bonus መጠን">
-        <button class="btn" style="width:100%" onclick="saveAdminBonus()">Bonus አስቀምጥ</button>
+        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="አዲስ የ Bonus መጠን">
+        <b>የቁጥር ጥሪ ፍጥነት (ሰከንድ):</b><br>
+        <select id="admin-speed-select" class="input-field" style="margin-top:6px;margin-bottom:8px">
+          <option value="4" ${callIntervalSec===4?'selected':''}>4 ሰከንድ</option>
+          <option value="5" ${callIntervalSec===5?'selected':''}>5 ሰከንድ</option>
+          <option value="6" ${callIntervalSec===6?'selected':''}>6 ሰከንድ</option>
+          <option value="7" ${callIntervalSec===7?'selected':''}>7 ሰከንድ</option>
+          <option value="8" ${callIntervalSec===8?'selected':''}>8 ሰከንድ</option>
+        </select>
+        <button class="btn" style="width:100%" onclick="saveAdminBonusAndSpeed()">አስቀምጥ</button>
       </div>
     `;
   } else {
@@ -944,6 +973,7 @@ async function ensureSharedCountdownStarted() {
       roundStart: null,
       pool: pool,
       bonus: bonusAmount,
+      callIntervalSec: callIntervalSec,
       winnerDeclared: false
     });
   }
@@ -1189,6 +1219,33 @@ function renderGameLayout() {
   });
 }
 
+function restartBallLoopWithCurrentSpeed() {
+  clearInterval(gameInterval);
+  const intervalMs = (callIntervalSec || 6) * 1000;
+  gameInterval = setInterval(() => {
+    if (!isGameRunning || pendingWinData) {
+      clearInterval(gameInterval);
+      return;
+    }
+    if (!serverPoolOrder.length) {
+      clearInterval(gameInterval);
+      return;
+    }
+    const currentBall = serverPoolOrder.pop();
+    if (typeof currentBall === 'undefined') {
+      clearInterval(gameInterval);
+      return;
+    }
+    drawnBalls.push(currentBall);
+    if (lastAnnouncedBall !== currentBall) {
+      lastAnnouncedBall = currentBall;
+      playBallSound(currentBall);
+    }
+    updateUI();
+    scheduleWinCheckAfter1Sec();
+  }, intervalMs);
+}
+
 function beginAutoGame() {
   if(selectedCards.length === 0) return;
   if(isGameRunning) return;
@@ -1196,6 +1253,8 @@ function beginAutoGame() {
   if (!currentGameCode) currentGameCode = generateGameCode();
   isGameRunning = true;
   isCountingDown = false;
+  winnerDeclaredForRound = false;
+  pendingWinData = null;
   localCountdownDeadline = null;
   drawnBalls = [];
   lastAnnouncedBall = null;
@@ -1203,52 +1262,53 @@ function beginAutoGame() {
   winningLineTypeDesc = {};
   winningBallNum = null;
   gameLayoutInitialized = false;
+  serverPoolOrder = buildShuffledPool();
   updateUI();
 
-  let allNums = (serverPoolOrder && serverPoolOrder.length === 75) ? serverPoolOrder.slice() : buildShuffledPool();
-
-  let ballIndex = 0;
-  clearInterval(gameInterval);
-  gameInterval = setInterval(() => {
-    if(ballIndex >= allNums.length) {
-      clearInterval(gameInterval);
-      return;
-    }
-    let currentBall = allNums[ballIndex++];
-    drawnBalls.push(currentBall);
-    if (lastAnnouncedBall !== currentBall) {
-      lastAnnouncedBall = currentBall;
-      playBallSound(currentBall);
-    }
+  // የመጀመሪያውን ቁጥር ወዲያውኑ አውጥቶ ይጠራል
+  const firstBall = serverPoolOrder.pop();
+  if (typeof firstBall !== 'undefined') {
+    drawnBalls.push(firstBall);
+    lastAnnouncedBall = firstBall;
+    playBallSound(firstBall);
     updateUI();
-    checkWinCondition();
-  }, 2500);
+    scheduleWinCheckAfter1Sec();
+  }
+
+  restartBallLoopWithCurrentSpeed();
 }
 
 function startSynchronizedRoundFromServer(gameState) {
   if (isGameRunning || selectedCards.length === 0) return;
   ensureAudioContext();
   currentGameCode = gameState.gameCode || generateGameCode();
-  serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool : buildShuffledPool();
+  serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool.slice() : buildShuffledPool();
   roundStartTimestamp = Number(gameState.roundStart) || Date.now();
   if (typeof gameState.bonus === 'number') {
     bonusAmount = gameState.bonus;
   }
+  if ([4, 5, 6, 7, 8].includes(Number(gameState.callIntervalSec))) {
+    callIntervalSec = Number(gameState.callIntervalSec);
+  }
 
   isGameRunning = true;
   isCountingDown = false;
+  winnerDeclaredForRound = false;
+  pendingWinData = null;
   localCountdownDeadline = null;
   winningIndicesPerCard = {};
   winningLineTypeDesc = {};
   winningBallNum = null;
   gameLayoutInitialized = false;
   lastAnnouncedBall = null;
+  drawnBalls = [];
 
   clearInterval(gameInterval);
+  const stepMs = (callIntervalSec || 6) * 1000;
   gameInterval = setInterval(() => {
-    if (!isGameRunning) return;
-    const elapsedSec = Math.floor((Date.now() - roundStartTimestamp) / 1000);
-    const countToShow = Math.max(0, Math.min(serverPoolOrder.length, Math.floor(elapsedSec / 2.5) + 1));
+    if (!isGameRunning || pendingWinData) return;
+    const elapsedMs = Math.max(0, Date.now() - roundStartTimestamp);
+    const countToShow = Math.max(1, Math.min(serverPoolOrder.length, Math.floor(elapsedMs / stepMs) + 1));
     const nextBalls = serverPoolOrder.slice(0, countToShow);
 
     if (nextBalls.length > 0 && nextBalls.length !== drawnBalls.length) {
@@ -1259,9 +1319,9 @@ function startSynchronizedRoundFromServer(gameState) {
         playBallSound(newest);
       }
       updateUI();
-      checkWinCondition();
+      scheduleWinCheckAfter1Sec();
     }
-  }, 400);
+  }, 500);
 }
 
 function startMultiplayerSync() {
@@ -1304,6 +1364,9 @@ function startMultiplayerSync() {
     if (g && typeof g.bonus === 'number') {
       bonusAmount = g.bonus;
     }
+    if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) {
+      callIntervalSec = Number(g.callIntervalSec);
+    }
 
     if (!isGameRunning && g && g.status === 'countdown' && g.countdownEnd) {
       const rem = Math.max(0, Math.ceil((Number(g.countdownEnd) - Date.now()) / 1000));
@@ -1330,13 +1393,10 @@ function startMultiplayerSync() {
       await ensureSharedCountdownStarted();
     }
 
-    if (isGameRunning && g && g.status === 'finished') {
+    if (isGameRunning && g && g.status === 'finished' && !pendingWinData) {
       clearInterval(gameInterval);
-      isGameRunning = false;
-      selectedCards = [];
-      drawnBalls = [];
-      gameLayoutInitialized = false;
-      renderCardNumberGrid();
+      clearTimeout(bingoDelayTimer);
+      resetGame();
     }
 
     updateUI();
@@ -1346,7 +1406,18 @@ function startMultiplayerSync() {
   syncTimer = setInterval(poll, 1200);
 }
 
+// ቁጥር ከተጠራ ከ 1 ሰከንድ በኋላ አሸናፊ መኖሩን ያረጋግጣል
+function scheduleWinCheckAfter1Sec() {
+  if (winnerDeclaredForRound || pendingWinData) return;
+  clearTimeout(bingoDelayTimer);
+  bingoDelayTimer = setTimeout(() => {
+    if (!isGameRunning || winnerDeclaredForRound || pendingWinData) return;
+    checkWinCondition();
+  }, 1000);
+}
+
 function checkWinCondition() {
+  if (winnerDeclaredForRound || pendingWinData) return;
   let winningCards = [];
   winningIndicesPerCard = {};
   winningLineTypeDesc = {};
@@ -1361,9 +1432,9 @@ function checkWinCondition() {
   });
 
   if(winningCards.length > 0) {
-    winningBallNum = drawnBalls[drawnBalls.length - 1];
     clearInterval(gameInterval);
-    playWinSound();
+    clearTimeout(bingoDelayTimer);
+    winningBallNum = drawnBalls[drawnBalls.length - 1];
     updateUI();
     handleWinners(winningCards);
   }
@@ -1394,8 +1465,12 @@ function getWinningLineData(cId) {
 }
 
 async function handleWinners(winners) {
-  if (winnerDeclaredForRound) return;
+  if (winnerDeclaredForRound || pendingWinData) return;
   winnerDeclaredForRound = true;
+  pendingWinData = winners.slice();
+  clearInterval(gameInterval);
+
+  playWinSound();
 
   if (hasFirebase()) {
     await fbPatch('/sodo_bingo_room/game', { status: 'finished' });
@@ -1462,8 +1537,10 @@ async function handleWinners(winners) {
 
   updateBalance(Number(balance) + Number(totalAwarded));
 
-  setTimeout(async () => {
+  clearTimeout(roundEndResetTimer);
+  roundEndResetTimer = setTimeout(async () => {
     $('#winner-modal').hidden = true;
+    resetGame();
     if (hasFirebase()) {
       await fbDelete('/sodo_bingo_room/cards');
       await fbSet('/sodo_bingo_room/game', {
@@ -1473,20 +1550,23 @@ async function handleWinners(winners) {
         roundStart: null,
         pool: null,
         bonus: bonusAmount,
+        callIntervalSec: callIntervalSec,
         winnerDeclared: false
       });
     }
-    resetGame();
-  }, 6000);
+  }, 3500);
 }
 
 function resetGame() {
   clearInterval(gameInterval);
   clearInterval(countdownInterval);
+  clearTimeout(bingoDelayTimer);
+  clearTimeout(roundEndResetTimer);
   isGameRunning = false;
   isCountingDown = false;
-  localCountdownDeadline = null;
   winnerDeclaredForRound = false;
+  pendingWinData = null;
+  localCountdownDeadline = null;
   selectedCards = [];
   allTakenCards = {};
   drawnBalls = [];
