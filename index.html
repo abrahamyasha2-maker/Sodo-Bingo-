@@ -1590,7 +1590,6 @@ const PX = { clk: 0, rs: 0, step: 6000, g: null, marks: {}, claimed: {}, over: f
 soundEnabled = localStorage.getItem('sodo_sound') !== '0';
 const now = () => Date.now() + PX.clk;
 
-// ---------- ሰዓት ማመሳሰያ (ሁሉም ስልክ አንድ ሰዓት እንዲጠቀም) ----------
 async function syncClock() {
   try {
     const t0 = Date.now();
@@ -1600,7 +1599,6 @@ async function syncClock() {
   } catch (_) {}
 }
 
-// ---------- ሁሉም ተጫዋች አንድ ዓይነት ቁጥር ተራ እንዲያገኝ ----------
 function poolFromSeed(seed) {
   const r = R(seed), a = Array.from({ length: 75 }, (_, i) => i + 1);
   for (let i = 74; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -1622,14 +1620,12 @@ function lineFor(cId, balls) {
 const roundStarted = () => { const g = PX.g; return !!(g && g.status === 'countdown' && now() >= g.countdownEnd); };
 const isMk = (cId, n) => n === 'FREE' || (PX.auto ? drawnBalls.includes(n) : (PX.marks[cId] || []).includes(n));
 
-// ---------- CSS ----------
 const st = document.createElement('style');
 st.textContent = '#ctl-bar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px;flex-shrink:0}'
   + '.bingo-btn{width:100%;margin-top:6px;background:var(--hot);padding:8px;font-size:13px}.bingo-btn:disabled{opacity:.5}'
   + '.called-hint{outline:1px dashed #f97316;outline-offset:-1px}.mini-cell{cursor:pointer}';
 document.head.appendChild(st);
 
-// ---------- ከላይ የቁጥጥር ምልክቶች: ድምፅ / አድስ / ውጣ ----------
 const bar = document.createElement('div');
 bar.id = 'ctl-bar';
 bar.innerHTML = '<button class="sound-mini-btn" id="snd-btn" style="font-size:13px;padding:5px 9px">🔊</button>'
@@ -1662,8 +1658,7 @@ function toggleAuto() {
   syncSoundButtonUI(); updateUI();
   if (PX.auto && isGameRunning) autoClaim();
 }
-
-// ---------- ካርቴላ መምረጥ (ለሁሉም ይታያል፣ የተያዘ ከሆነ "ተይዟል") ----------
+  
 $('#grid').onclick = async e => {
   ensureAudioContext();
   const btn = e.target.closest('button[data-no]');
@@ -1715,7 +1710,6 @@ async function leaveGame() {
   if (window.Telegram && Telegram.WebApp && Telegram.WebApp.close) Telegram.WebApp.close(); else location.reload();
 }
 
-// ---------- ዙር መፍጠር / መጀመር ----------
 async function createRound() {
   const f = await fbGet(ROOM + '/game');
   if (f && (f.status === 'countdown' || f.status === 'finished')) return;
@@ -1766,7 +1760,6 @@ function tick() {
   }
 }
 
-// ---------- ቢንጎ ማለት (በእጅ ወይም በ AUTO) ----------
 function autoClaim() { selectedCards.forEach(c => { if (lineFor(c, drawnBalls).idxs.length) claimBingo(c, true); }); }
 async function claimBingo(cId, auto) {
   if (!isGameRunning || PX.over || PX.claimed[cId]) return;
@@ -1854,7 +1847,6 @@ window.resetGame = function () {
 };
 window.restartBallLoopWithCurrentSpeed = function () {}; // ፍጥነት ከሚቀጥለው ዙር ይተገበራል
 
-// ---------- ከአገልጋዩ ጋር ማመሳሰል ----------
 async function poll() {
   await pushMyPresence();
   const room = (await fbGet(ROOM)) || {};
@@ -1903,7 +1895,6 @@ window.startMultiplayerSync = function () {
   setInterval(tick, 250);
 };
 
-// ---------- የጨዋታ ገጽ (ቢንጎ ቁልፍ፣ AUTO፣ በእጅ ምልክት) ----------
 window.renderGameLayout = function () {
   const box = $('#active-game-area');
   if (!isGameRunning) {
