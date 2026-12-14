@@ -749,17 +749,16 @@ async function preloadRoomStateFirst() {
       const g = roomData.game || null;
       if (g && typeof g.bonus === 'number') bonusAmount = g.bonus;
       if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
-      if (g && g.status === 'countdown' && g.countdownEnd) {
-        const rawEnd = Number(g.countdownEnd);
-        localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
-        startCountdown();
-      }
       if (g && g.status === 'playing' && g.roundStart) {
         isGameRunning = true;
         currentGameCode = g.gameCode || generateGameCode();
         serverPoolOrder = Array.isArray(g.pool) && g.pool.length === 75 ? g.pool.slice() : buildShuffledPool();
         roundStartTimestamp = Number(g.roundStart) || Date.now();
         syncDrawnBallsFromServerClock(false);
+      } else if (g && g.status === 'countdown' && g.countdownEnd) {
+        const rawEnd = Number(g.countdownEnd);
+        localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
+        startCountdown();
       }
     }
   }
@@ -1112,10 +1111,9 @@ function startCountdown() {
       isCountingDown = false;
       lastCountdownTickSec = null;
       localCountdownDeadline = null;
+      $('#st-timer').textContent = '0s';
       if (selectedCards.length > 0) {
         beginAutoGame();
-      } else {
-        $('#st-timer').textContent = '0s';
       }
       return;
     }
@@ -1755,7 +1753,9 @@ function startMultiplayerSync() {
             .filter(([_, info]) => info && info.uid === uid)
             .map(([cardNo]) => Number(cardNo))
         : [];
-      selectedCards = dbMine;
+      if (dbMine.length > 0 || selectedCards.length === 0) {
+        selectedCards = dbMine;
+      }
     }
 
     if (!isGameRunning && !isUserScrollingGrid) {
@@ -1797,13 +1797,17 @@ function startMultiplayerSync() {
         if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverEnd) > 1500) {
           localCountdownDeadline = serverEnd;
         }
-      } else if (!localCountdownDeadline || localCountdownDeadline <= Date.now()) {
+      } else if (!localCountdownDeadline) {
         localCountdownDeadline = Date.now() + 30000;
       }
       isCountingDown = true;
       if (!countdownInterval) startCountdown();
-      const rawRem = Math.max(1, Math.ceil((localCountdownDeadline - Date.now()) / 1000));
-      handleCountdownTick(rawRem);
+      const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
+      if (rawRem <= 0 && selectedCards.length > 0) {
+        beginAutoGame();
+      } else {
+        handleCountdownTick(Math.max(1, rawRem));
+      }
     } else if (!isGameRunning && !hasAnySelectedInRoom) {
       clearInterval(countdownInterval);
       countdownInterval = null;
