@@ -29,8 +29,6 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 .stake-compact-box{background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:3px 9px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;min-height:22px}
 .stake-val{color:#f8fafc;font-size:12px;font-weight:800}
 
-.derash-pill-box{background:#162038;border:1px solid rgba(250,204,21,0.35);border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;color:#facc15;display:inline-flex;align-items:center;gap:4px;min-height:22px}
-
 .bonus-standalone-badge{background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;line-height:1.15;display:inline-flex;align-items:center;min-height:22px}
 
 @keyframes slowBonusBlink{
@@ -141,7 +139,7 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 .tab-btn.active{background:var(--hot);color:#fff}
 </style></head><body><main>
 
-<div class="top-4-stats" id="pregame-stats" hidden style="display:none">
+<div class="top-4-stats" id="pregame-stats">
   <div class="stat-box-4">
     <div class="lbl">ተጫዋቾች</div>
     <div class="val" id="st-players" style="color:#22c55e">0</div>
@@ -183,15 +181,10 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
   </div>
 </div>
 
-<div class="stake-bar-row" id="stake-bar-row" hidden style="display:none">
+<div class="stake-bar-row" id="stake-bar-row">
   <div class="stake-compact-box">
     <span>መደብ</span>
     <span class="stake-val" id="stake-display">10</span>
-  </div>
-
-  <div class="derash-pill-box" id="lobby-derash-box" hidden>
-    <span>Derash</span>
-    <span id="lobby-derash-val">0</span>
   </div>
 
   <div class="bonus-standalone-badge bonus-slow-blink" id="lobby-bonus-badge" hidden>1000+</div>
@@ -416,10 +409,13 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
+// ተጫዋቹ ውስጥ ከገባ (ካርቴላ ይዞ ወይም View Live ነክቶ) ብቻ ድምፅ ይሰማል
+function isInsideLiveGame() {
+  return isGameRunning && (selectedCards.length > 0 || stashedRoundCards.length > 0 || isViewLiveMode);
+}
+
 function canHearGameAudio() {
-  if (!soundEnabled || !isGameRunning) return false;
-  const hasOwnCardsInRound = selectedCards.length > 0 || stashedRoundCards.length > 0;
-  return hasOwnCardsInRound || isViewLiveMode;
+  return soundEnabled && isInsideLiveGame();
 }
 
 function syncControlButtonsUI() {
@@ -727,7 +723,6 @@ window.addEventListener('touchstart', () => {
 window.addEventListener('touchend', () => { clearTimeout(pressTimer); });
 window.addEventListener('click', () => { if (canHearGameAudio()) ensureAudioContext(); }, { passive: true });
 
-// ገጽ እንደተከፈተ ጨዋታ እየተካሄደ መሆኑን ቀድሞ ያጣራል (ካርቴላ መምረጫ ሳይታይ View Live እንዲመጣ)
 async function preloadRoomStateFirst() {
   if (hasFirebase()) {
     const roomData = await fbGet('/sodo_bingo_room');
@@ -1179,21 +1174,22 @@ function enterViewLiveMode() {
 }
 
 function applyTopBarsVisibility() {
+  const insideGame = isInsideLiveGame();
   const preStats = $('#pregame-stats');
   const stakeBar = $('#stake-bar-row');
   const liveStats = $('#livegame-stats');
 
   if (preStats) {
-    preStats.hidden = !!isGameRunning;
-    preStats.style.display = isGameRunning ? 'none' : 'grid';
+    preStats.hidden = insideGame;
+    preStats.style.display = insideGame ? 'none' : 'grid';
   }
   if (stakeBar) {
-    stakeBar.hidden = !!isGameRunning;
-    stakeBar.style.display = isGameRunning ? 'none' : 'flex';
+    stakeBar.hidden = insideGame;
+    stakeBar.style.display = insideGame ? 'none' : 'flex';
   }
   if (liveStats) {
-    liveStats.hidden = !isGameRunning;
-    liveStats.style.display = isGameRunning ? 'grid' : 'none';
+    liveStats.hidden = !insideGame;
+    liveStats.style.display = insideGame ? 'grid' : 'none';
   }
 }
 
@@ -1207,20 +1203,9 @@ function updateUI() {
   $('#stake-display').textContent = STK;
   $('#u-points').textContent = userPoints;
 
-  const derashBox = $('#lobby-derash-box');
-  const derashValEl = $('#lobby-derash-val');
-  if (derashBox && derashValEl) {
-    if (!isGameRunning && derash > 0) {
-      derashBox.hidden = false;
-      derashValEl.textContent = derash.toFixed(0);
-    } else {
-      derashBox.hidden = true;
-    }
-  }
-
   const bonusBadge = $('#lobby-bonus-badge');
   if (bonusBadge) {
-    if (!isGameRunning && bonusAmount > 0) {
+    if (!isInsideLiveGame() && bonusAmount > 0) {
       bonusBadge.hidden = false;
       bonusBadge.textContent = `${bonusAmount}+`;
     } else {
@@ -1228,7 +1213,7 @@ function updateUI() {
     }
   }
 
-  if (isGameRunning) {
+  if (isInsideLiveGame()) {
     $('#lv-game-code').textContent = currentGameCode || '–';
     $('#lv-derash').textContent = derash.toFixed(2);
     $('#lv-bonus').textContent = bonusAmount;
