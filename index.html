@@ -15,7 +15,7 @@
   --ok:#16a34a;
 }
 html,body{height:100dvh;overflow:hidden;margin:0;padding:0}
-body{background:radial-gradient(circle at top,#0a5e5e 0%,#053636 65%,#032424 100%);color:var(--ink);font-family:"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.25}
+body{background:radial-gradient(circle at top,#0b6b6b 0%,#064242 55%,#032424 100%);color:var(--ink);font-family:"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.25}
 main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 10px 10px 10px;display:flex;flex-direction:column;box-sizing:border-box;gap:7px}
 [hidden]{display:none!important}
 
@@ -24,38 +24,39 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .btn-danger{background:linear-gradient(135deg,#ff4d4d,#dc2626);color:#fff;box-shadow:0 3px 10px rgba(220,38,38,0.4)}
 
 .brand-top-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px;flex-shrink:0}
-.user-avatar-circle{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:2px solid #93c5fd;color:#ffffff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(37,99,235,0.45)}
-.wallet-pill-box{background:linear-gradient(135deg,#fde047,#f59e0b);color:#090d16;border-radius:11px;padding:6px 12px;display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13px;box-shadow:0 4px 14px rgba(245,158,11,0.45);border:1px solid #fef08a}
+.user-avatar-circle{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:2px solid #bfdbfe;color:#ffffff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,0.55)}
+.wallet-pill-box{background:linear-gradient(135deg,#fde047,#f59e0b);color:#090d16;border-radius:12px;padding:6px 13px;display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;box-shadow:0 4px 16px rgba(245,158,11,0.55);border:1.5px solid #fef9c3}
 .wallet-divider{width:1.5px;height:14px;background:rgba(9,13,22,0.35)}
 
-.top-alert-banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:calc(100% - 28px);max-width:440px;background:linear-gradient(135deg,#ff3b30,#b91c1c);color:#ffffff;border:1px solid #fca5a5;border-radius:11px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:900;z-index:150;box-shadow:0 8px 22px rgba(185,28,28,0.6)}
+.top-alert-banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:calc(100% - 28px);max-width:440px;background:linear-gradient(135deg,#ff3b30,#b91c1c);color:#ffffff;border:1.5px solid #fecaca;border-radius:11px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:900;z-index:150;box-shadow:0 8px 22px rgba(185,28,28,0.65)}
 .top-alert-close{background:rgba(0,0,0,0.25);border:0;color:#fff;font-size:14px;font-weight:900;cursor:pointer;border-radius:6px;padding:2px 6px}
 
-.stake-screen{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;padding-top:18px;gap:14px;min-height:0;overflow-y:auto}
-.stake-screen-title{font-size:20px;font-weight:900;color:#ffffff;margin:0;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,0.4)}
+/* ደማቅ እና ሳብ ያለ የ Stake ማያ */
+.stake-screen{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:14px;min-height:0;overflow-y:auto}
+.stake-screen-title{font-size:21px;font-weight:900;color:#ffffff;margin:0;text-align:center;letter-spacing:0.2px;text-shadow:0 3px 12px rgba(0,0,0,0.55)}
 
-.stake-select-card{position:relative;width:100%;background:linear-gradient(135deg,#0f766e 0%,#0d9488 55%,#0e7490 100%);border:1.5px solid rgba(94,234,212,0.55);border-radius:16px;padding:13px 16px;box-sizing:border-box;cursor:pointer;overflow:hidden;box-shadow:0 6px 20px rgba(13,148,136,0.35);transition:transform 0.12s}
-.stake-select-card:active{transform:scale(0.985)}
-.stake-select-card.is-waiting{cursor:not-allowed;border-color:#fbbf24}
+.stake-select-card{position:relative;width:100%;background:linear-gradient(135deg,#0d9488 0%,#0f766e 48%,#115e59 100%);border:2px solid rgba(153,246,228,0.72);border-radius:18px;padding:14px 17px;box-sizing:border-box;cursor:pointer;overflow:hidden;box-shadow:0 10px 26px rgba(2,28,28,0.65),0 0 18px rgba(45,212,191,0.25);transition:transform 0.1s ease,box-shadow 0.12s ease}
+.stake-select-card:active{transform:scale(0.982)}
+.stake-select-card.is-waiting{cursor:not-allowed;border-color:#fde047}
 
-.jackpot-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
-.jackpot-label{font-size:11px;font-weight:900;color:#fef08a;white-space:nowrap}
-.jackpot-bar-track{flex:1;height:7px;background:rgba(2,20,20,0.55);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.18)}
-.jackpot-bar-fill{height:100%;background:linear-gradient(90deg,#f97316,#facc15,#fef08a);border-radius:999px;transition:width 0.25s linear}
+.jackpot-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.jackpot-label{font-size:11.5px;font-weight:900;color:#fef08a;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,0.4)}
+.jackpot-bar-track{flex:1;height:8px;background:rgba(2,20,20,0.65);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.25)}
+.jackpot-bar-fill{height:100%;background:linear-gradient(90deg,#f97316,#facc15,#fef08a);border-radius:999px;transition:width 0.25s linear;box-shadow:0 0 8px rgba(250,204,21,0.6)}
 
-.stake-card-main-row{display:flex;align-items:center;justify-content:space-between;min-height:36px}
-.stake-num-big{font-size:22px;font-weight:900;color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,0.35)}
-.stake-timer-mid{font-size:18px;font-weight:900;color:#fef08a;text-shadow:0 2px 6px rgba(0,0,0,0.4)}
-.stake-derash-right{font-size:20px;font-weight:900;color:#86efac;text-shadow:0 2px 6px rgba(0,0,0,0.35)}
+.stake-card-main-row{display:flex;align-items:center;justify-content:space-between;min-height:38px}
+.stake-num-big{font-size:23px;font-weight:900;color:#ffffff;text-shadow:0 2px 8px rgba(0,0,0,0.45)}
+.stake-timer-mid{font-size:19px;font-weight:900;color:#fef08a;text-shadow:0 2px 8px rgba(0,0,0,0.5)}
+.stake-derash-right{font-size:21px;font-weight:900;color:#86efac;text-shadow:0 2px 8px rgba(0,0,0,0.45)}
 
-.please-wait-overlay{position:absolute;inset:0;background:rgba(3,28,32,0.84);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fef08a;letter-spacing:0.4px;z-index:5}
+.please-wait-overlay{position:absolute;inset:0;background:rgba(3,28,32,0.86);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fef08a;letter-spacing:0.4px;z-index:5}
 
 .watch-live-cta{width:100%;background:linear-gradient(135deg,#fb923c,#ea580c);color:#ffffff;border:1.5px solid #fed7aa;border-radius:14px;padding:13px 16px;font-size:15.5px;font-weight:900;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(234,88,12,0.5)}
 .watch-live-cta:active{transform:scale(0.985)}
 
 .card-pick-screen{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px}
 .pick-top-4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex-shrink:0}
-.stat-box-4{background:linear-gradient(180deg,#0e5c5c,#083d3d);border:1px solid rgba(94,234,212,0.35);border-radius:10px;padding:4px 3px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.25)}
+.stat-box-4{background:linear-gradient(180deg,#0e5c5c,#083d3d);border:1px solid rgba(94,234,212,0.4);border-radius:10px;padding:4px 3px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.25)}
 .stat-box-4 .lbl{font-size:10px;color:#e2e8f0;font-weight:800;margin-bottom:1px}
 .stat-box-4 .val{font-size:13.5px;font-weight:900;line-height:1.15}
 
@@ -63,15 +64,13 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .back-to-stake-btn{background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid #7dd3fc;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(2,132,199,0.4)}
 .bonus-pill{background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #bae6fd;color:#ffffff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(37,99,235,0.4)}
 
-/* ቀጫጫ፣ ትንሽ ሳብ ያለ እና ማራኪ የካርቴላ መምረጫ ቁጥሮች (በነፃነት የሚሸበልሉ) */
 .grid{flex:1 1 56%;min-height:125px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow-y:auto;overflow-anchor:none;padding:5px 6px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y;contain:layout style;will-change:scroll-position}
-.n{width:100%;aspect-ratio:1.3;min-height:30px;border-radius:10px;border:1px solid rgba(153,246,228,0.34);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:-0.2px;cursor:pointer;background:linear-gradient(160deg,#0f6b6b 0%,#084242 100%);color:#f8fafc;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,0.25);transition:transform 0.1s ease,border-color 0.12s ease;transform:translateZ(0);backface-visibility:hidden}
-.n:active{transform:scale(0.95) translateZ(0)}
-.m{background:linear-gradient(135deg,#f59e0b 0%,#ea580c 100%)!important;color:#ffffff!important;border-color:#fde68a!important;font-weight:800!important;box-shadow:0 0 9px rgba(234,88,12,0.65)!important}
+.n{width:100%;aspect-ratio:1.3;min-height:30px;border-radius:10px;border:1px solid rgba(153,246,228,0.36);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:-0.2px;cursor:pointer;background:linear-gradient(160deg,#0f6b6b 0%,#084242 100%);color:#f8fafc;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,0.25);transition:transform 0.08s ease,border-color 0.08s ease;transform:translateZ(0);backface-visibility:hidden}
+.n:active{transform:scale(0.94) translateZ(0)}
+.m{background:linear-gradient(135deg,#f59e0b 0%,#ea580c 100%)!important;color:#ffffff!important;border-color:#fde68a!important;font-weight:800!important;box-shadow:0 0 10px rgba(234,88,12,0.75)!important}
 .taken-other{background:linear-gradient(135deg,#dc2626 0%,#7f1d1d 100%)!important;color:#fecaca!important;border-color:#fca5a5!important}
 
-/* የተመረጡ ካርቴላዎች ፓነል (ቁጥሮች ሳይቆረጡ ሙሉ በሙሉ የሚታዩ እና የሚሸበልሉ) */
-.lobby-selected-wrap{flex:0 1 44%;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden;background:rgba(3,28,32,0.45);border:1px solid rgba(94,234,212,0.25);border-radius:12px;padding:6px}
+.lobby-selected-wrap{flex:0 1 44%;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden;background:rgba(3,28,32,0.48);border:1px solid rgba(94,234,212,0.28);border-radius:12px;padding:6px}
 .lobby-actions-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex-shrink:0}
 .lobby-act-btn{border:0;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;color:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
 .lobby-act-btn:active{transform:scale(0.96)}
@@ -97,7 +96,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .spectator-leave-top-btn{background:linear-gradient(135deg,#ff4d4d,#dc2626);color:#ffffff;border:1px solid #fca5a5;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 3px 10px rgba(220,38,38,0.45)}
 
 .main-layout{display:grid;grid-template-columns:138px 1fr;gap:8px;align-items:stretch;flex:1 1 auto;min-height:0;overflow:hidden}
-.left-board-col{display:flex;flex-direction:column;gap:4px;height:100%;min-height:0;overflow:hidden}
+.left-board-col{display:flex;flex-direction:column;gap:5px;height:100%;min-height:0;overflow:hidden}
 .master-board{background:#062c2c;border-radius:11px;padding:4px 3px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;text-align:center;flex:1 1 auto;min-height:0;box-sizing:border-box;overflow:hidden;border:1.5px solid rgba(94,234,212,0.3)}
 .mb-col{display:grid;grid-template-rows:20px repeat(15,1fr);gap:1.5px;height:100%;min-height:0}
 .mb-header{font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:50%;line-height:1;width:19px;height:19px;margin:0 auto;box-shadow:0 2px 5px rgba(0,0,0,0.35)}
@@ -110,12 +109,14 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .called-num-mark{background:linear-gradient(135deg,#fb923c,#ea580c)!important;color:#ffffff!important;font-weight:900}
 .latest-called-mark{background:linear-gradient(135deg,#22c55e,#15803d)!important;color:#ffffff!important;font-weight:900;box-shadow:0 0 10px rgba(34,197,94,0.9)}
 
-.refresh-board-btn{width:100%;background:linear-gradient(135deg,#22c55e,#15803d);color:#ffffff;border:1px solid #86efac;border-radius:9px;padding:7px 4px;font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 3px 10px rgba(21,128,61,0.4)}
+/* Refresh ከግራ ሰንጠረዥ በታች ብቻ (ከ Leave ጋር እኩል እንዳይሆን ተለይቷል) */
+.refresh-board-btn{width:100%;background:linear-gradient(135deg,#22c55e,#15803d);color:#ffffff;border:1.5px solid #86efac;border-radius:10px;padding:7px 4px;font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 3px 10px rgba(21,128,61,0.45)}
 
 .right-panel{display:flex;flex-direction:column;gap:5px;height:100%;min-height:0;overflow:hidden}
-.recent-3-balls-bar{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-shrink:0;padding:2px 0}
+.recent-3-balls-bar{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-shrink:0;padding:2px 0;min-height:42px}
 .call-circle-chip{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#1d4ed8);border:2px solid #93c5fd;color:#ffffff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(2,132,199,0.45)}
 .call-circle-chip.latest{background:linear-gradient(135deg,#fb923c,#ea580c);color:#ffffff;border-color:#fef08a;box-shadow:0 0 14px rgba(251,146,60,0.85)}
+.shuffling-pill{background:linear-gradient(135deg,#f59e0b,#d97706);color:#ffffff;border:1.5px solid #fef08a;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:900;letter-spacing:0.3px;box-shadow:0 4px 12px rgba(217,119,6,0.45)}
 
 .controls-below-history{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0}
 .toggle-pill-btn{background:linear-gradient(135deg,#22c55e,#15803d);color:#ffffff;border:1px solid #86efac;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(21,128,61,0.4)}
@@ -129,13 +130,15 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .card-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;min-height:16px}
 .mini-card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .mini-header{font-size:9.5px;font-weight:900;text-align:center;padding:2px 0;border-radius:4px;color:#fff}
-.mini-cell{background:#ffffff;color:#090d16;font-size:11.5px;text-align:center;padding:5px 0;border-radius:4px;font-weight:900;line-height:1.1;cursor:pointer;user-select:none}
+.mini-cell{background:#ffffff;color:#090d16;font-size:11.5px;text-align:center;padding:5px 0;border-radius:4px;font-weight:900;line-height:1.1;cursor:pointer;user-select:none;transition:transform 0.08s ease}
+.mini-cell:active{transform:scale(0.92)}
 .marked-cell{background:linear-gradient(135deg,#22c55e,#15803d)!important;color:#ffffff!important}
 
 .card-auto-badge{margin-top:5px;width:100%;background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#ffffff;border:1px solid #93c5fd;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:900;text-align:center;box-sizing:border-box}
 .card-bingo-btn{margin-top:5px;width:100%;background:linear-gradient(135deg,#ff9f1c,#ea580c);color:#ffffff;border:1.5px solid #fef08a;border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(234,88,12,0.5)}
 .card-bingo-btn:disabled{opacity:0.45;cursor:not-allowed}
 
+/* Leave ከታች ሙሉ ስፋት ያለው (ከ Refresh ጋር እኩል ያልሆነ) */
 .bottom-leave-bar{flex-shrink:0;padding-top:2px}
 .bottom-leave-btn{width:100%;background:linear-gradient(135deg,#ff4d4d,#dc2626);color:#ffffff;border:1.5px solid #fca5a5;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 5px 16px rgba(220,38,38,0.5)}
 .bottom-leave-btn:active{transform:scale(0.985)}
@@ -317,10 +320,12 @@ let adminTab = 'bonus';
 let gameInterval = null;
 let countdownInterval = null;
 let roundEndResetTimer = null;
+let autoWinDelayTimer = null;
 let alertBannerTimer = null;
 
 let currentScreen = 'stake';
 let isWatchLiveMode = false;
+let enteredRoomWaitingForTimer = false;
 
 let drawnBalls = [];
 let lastStepIndexProcessed = -1;
@@ -571,6 +576,40 @@ function canHearGameAudio() {
   return soundEnabled && isGameRunning && currentScreen === 'live' && selectedCards.length > 0 && !isWatchLiveMode;
 }
 
+/* Auto OFF ሆኖ በእጅ ምልክት ሲደረግ ማራክ አዝናኝ ድምፅ */
+function playFunManualMarkSound() {
+  if (!soundEnabled || isWatchLiveMode) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(587.33, now);
+    osc1.frequency.exponentialRampToValueAtTime(987.77, now + 0.09);
+    gain1.gain.setValueAtTime(0.001, now);
+    gain1.gain.linearRampToValueAtTime(0.28, now + 0.015);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.14);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(1174.66, now + 0.055);
+    gain2.gain.setValueAtTime(0.001, now + 0.055);
+    gain2.gain.linearRampToValueAtTime(0.2, now + 0.07);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.055);
+    osc2.stop(now + 0.19);
+  } catch (_) {}
+}
+
 function syncControlButtonsUI() {
   const muteBtn = $('#sound-toggle-btn');
   if (muteBtn) {
@@ -631,7 +670,7 @@ function toggleAutoMark() {
   updateUI();
 
   if (autoMarkEnabled && isGameRunning && selectedCards.length > 0 && !isWatchLiveMode) {
-    checkAutoWinIfEligible();
+    scheduleAutoWinCheckAfter1Sec();
   }
 }
 
@@ -901,6 +940,7 @@ function onStakeCardClick() {
   }
   currentScreen = 'pick';
   isWatchLiveMode = false;
+  enteredRoomWaitingForTimer = false;
   renderCardNumberGrid();
   updateUI();
 }
@@ -908,6 +948,7 @@ function onStakeCardClick() {
 function returnToStakeScreen() {
   currentScreen = 'stake';
   isWatchLiveMode = false;
+  enteredRoomWaitingForTimer = false;
   updateUI();
 }
 
@@ -970,6 +1011,7 @@ async function removeAllSelectedCards() {
   updateUI();
 }
 
+/* Play ሲነካ ወደ ጨዋታ ክፍል ያስገባል (አይጠራም)؛ 30s ሲያልቅ shuffling አድርጎ መጥራት ይጀምራል */
 async function onLobbyPlayClick() {
   if (isGameRunning) return;
   if (selectedCards.length === 0) {
@@ -980,8 +1022,40 @@ async function onLobbyPlayClick() {
     showTopAlert('ቢያንስ 2 ተጫዋቾች ያስፈልጋሉ');
     return;
   }
+  ensureAudioContext();
   lockCurrentDerashPool();
-  await beginAutoGame();
+  if (!currentGameCode) currentGameCode = generateGameCode();
+  if (!Array.isArray(serverPoolOrder) || serverPoolOrder.length !== 75) {
+    serverPoolOrder = buildShuffledPool();
+  }
+  if (!localCountdownDeadline || localCountdownDeadline <= Date.now()) {
+    localCountdownDeadline = Date.now() + 30000;
+  }
+  isCountingDown = true;
+  enteredRoomWaitingForTimer = true;
+  currentScreen = 'live';
+  isWatchLiveMode = false;
+  gameLayoutInitialized = false;
+  startCountdown();
+  updateUI();
+
+  if (hasFirebase()) {
+    await fbPatch('/sodo_bingo_room/game', {
+      status: 'countdown',
+      gameCode: currentGameCode,
+      countdownEnd: localCountdownDeadline,
+      roundStart: null,
+      pool: serverPoolOrder,
+      lockedDerash: roundLockedDerash,
+      stake: stakeAmount,
+      patternLines: requiredPatternLines,
+      bonus: bonusAmount,
+      pointsPerCard: pointsPerCard,
+      callIntervalSec: callIntervalSec,
+      winnerDeclared: false,
+      lastWinInfo: null
+    });
+  }
 }
 
 async function leaveGameRound() {
@@ -995,6 +1069,7 @@ async function leaveGameRound() {
   lockedCards = {};
   winningLinesPerCard = {};
   isWatchLiveMode = false;
+  enteredRoomWaitingForTimer = false;
   currentScreen = 'stake';
   gameLayoutInitialized = false;
 
@@ -1060,6 +1135,7 @@ function onPlayAgainClick() {
   if (!isGameRunning) {
     currentScreen = 'stake';
     isWatchLiveMode = false;
+    enteredRoomWaitingForTimer = false;
     updateUI();
   }
 }
@@ -1468,6 +1544,7 @@ function renderAdminRequests(){
   }
 }
 
+/* ካርቴላ ሲነካ ወዲያውኑ በቅፅበት ምልክት ያደርጋል */
 $('#grid').onclick = async e => {
   if(isGameRunning) {
     updateUI();
@@ -1485,16 +1562,6 @@ $('#grid').onclick = async e => {
   if (!isMine && takenInfo && takenInfo.uid !== uid) {
     showTopAlert('ይህ ካርቴላ ተይዟል');
     return;
-  }
-
-  if (!isMine && hasFirebase()) {
-    const latestCard = await fbGet(`/sodo_bingo_room/cards/${no}`);
-    if (latestCard && latestCard.uid && latestCard.uid !== uid) {
-      allTakenCards[String(no)] = latestCard;
-      renderCardNumberGrid();
-      showTopAlert('ይህ ካርቴላ ተይዟል');
-      return;
-    }
   }
 
   pendingPickLocks.add(no);
@@ -1540,10 +1607,20 @@ $('#grid').onclick = async e => {
         lastSeen: Date.now()
       };
 
+      /* በቅፅበት በማያው ላይ ያሳያል */
       renderCardNumberGrid();
       updateUI();
 
       if (hasFirebase()) {
+        const latestCard = await fbGet(`/sodo_bingo_room/cards/${no}`);
+        if (latestCard && latestCard.uid && latestCard.uid !== uid) {
+          allTakenCards[String(no)] = latestCard;
+          await refundSingleCardSelection(no);
+          renderCardNumberGrid();
+          updateUI();
+          showTopAlert('ይህ ካርቴላ ተይዟል');
+          return;
+        }
         await fbSet(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
         await pushMyPresence();
       }
@@ -1718,6 +1795,9 @@ function startCountdown() {
       return;
     }
     handleCountdownTick(rawRem);
+    if (enteredRoomWaitingForTimer && currentScreen === 'live') {
+      updateUI();
+    }
   }, 250);
 }
 
@@ -1750,7 +1830,7 @@ function lockCurrentDerashPool() {
 }
 
 function getDerashAmount() {
-  if (isGameRunning && typeof roundLockedDerash === 'number' && roundLockedDerash > 0) {
+  if ((isGameRunning || enteredRoomWaitingForTimer) && typeof roundLockedDerash === 'number' && roundLockedDerash > 0) {
     return roundLockedDerash;
   }
   return computeCurrentPoolDerash();
@@ -1799,6 +1879,7 @@ function isCellMarkedForPlayer(cardId, val) {
   return manualList.includes(val) && drawnBalls.includes(val);
 }
 
+/* Auto OFF ሆኖ በእጅ ምልክት ሲደረግ ማራክ አዝናኝ ድምፅ ያሰማል */
 function toggleManualCell(cardId, val) {
   if (!isGameRunning || isWatchLiveMode || selectedCards.length === 0 || val === "FREE") return;
   if (lockedCards[cardId]) return;
@@ -1822,6 +1903,10 @@ function toggleManualCell(cardId, val) {
     }
   });
 
+  if (willMark) {
+    playFunManualMarkSound();
+  }
+
   updateUI();
 }
 
@@ -1830,7 +1915,7 @@ function updateUI() {
     currentScreen = 'live';
     isWatchLiveMode = false;
   }
-  if (!isGameRunning && currentScreen === 'live') {
+  if (!isGameRunning && !enteredRoomWaitingForTimer && currentScreen === 'live') {
     currentScreen = 'stake';
     isWatchLiveMode = false;
   }
@@ -2047,7 +2132,7 @@ function renderGameLayout() {
   const gameContainer = $('#active-game-area');
   if (!gameContainer) return;
 
-  if (currentScreen !== 'live' || !isGameRunning) {
+  if (currentScreen !== 'live' || (!isGameRunning && !enteredRoomWaitingForTimer)) {
     gameContainer.innerHTML = '';
     gameLayoutInitialized = false;
     return;
@@ -2074,12 +2159,17 @@ function renderGameLayout() {
   });
 
   const last3 = drawnBalls.slice(-3);
-  const recent3Html = last3.length === 0
-    ? `<div class="call-circle-chip">–</div>`
-    : last3.map((b, idx) => {
-        const isNewest = idx === last3.length - 1;
-        return `<div class="call-circle-chip ${isNewest ? 'latest' : ''}">${getBallLetter(b)}</div>`;
-      }).join('');
+  let recent3Html = '';
+  if (!isGameRunning && enteredRoomWaitingForTimer) {
+    recent3Html = `<div class="shuffling-pill">Shuffling (${timeLeft}s)</div>`;
+  } else if (last3.length === 0) {
+    recent3Html = `<div class="shuffling-pill">Shuffling</div>`;
+  } else {
+    recent3Html = last3.map((b, idx) => {
+      const isNewest = idx === last3.length - 1;
+      return `<div class="call-circle-chip ${isNewest ? 'latest' : ''}">${getBallLetter(b)}</div>`;
+    }).join('');
+  }
   if ($('#live-recent-3-balls')) $('#live-recent-3-balls').innerHTML = recent3Html;
 
   selectedCards.forEach(cId => {
@@ -2183,14 +2273,16 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
     lastStepIndexProcessed = currentStepIdx;
     updateUI();
 
+    /* Automatic ሲሆን አሸናፊ ቁጥር ከወጣ ከ 1 ሰከንድ በኋላ BINGO! ይላል */
     if (autoMarkEnabled && selectedCards.length > 0 && !isWatchLiveMode) {
-      checkAutoWinIfEligible();
+      scheduleAutoWinCheckAfter1Sec();
     } else if (isGameRunning && !winnerDeclaredForRound && !pendingWinData) {
       checkAbsentAutoOnPlayersWin();
     }
 
     if (drawnBalls.length >= serverPoolOrder.length && !winnerDeclaredForRound && !pendingWinData) {
       clearInterval(gameInterval);
+      clearTimeout(autoWinDelayTimer);
       bonusAmount = 0;
       localStorage.setItem('sodo_game_bonus', '0');
       resetGame();
@@ -2219,6 +2311,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
 async function beginAutoGame() {
   if(selectedCards.length === 0 || isGameRunning || !hasEnoughPlayersForGame()) return;
   ensureAudioContext();
+  enteredRoomWaitingForTimer = false;
   const lockedPool = lockCurrentDerashPool();
   if (!currentGameCode) currentGameCode = generateGameCode();
   const nowTs = Date.now();
@@ -2256,6 +2349,7 @@ async function beginAutoGame() {
 
 function startSynchronizedRoundFromServer(gameState) {
   if (isGameRunning || !hasEnoughPlayersForGame()) return;
+  enteredRoomWaitingForTimer = false;
   if (typeof gameState.lockedDerash === 'number' && gameState.lockedDerash > 0) {
     roundLockedDerash = Number(gameState.lockedDerash);
   } else {
@@ -2287,8 +2381,10 @@ function startSynchronizedRoundFromServer(gameState) {
 function startBallTickerLoop(shouldAnnounceImmediately) {
   clearInterval(countdownInterval);
   countdownInterval = null;
+  clearTimeout(autoWinDelayTimer);
   isGameRunning = true;
   isCountingDown = false;
+  enteredRoomWaitingForTimer = false;
   lastCountdownTickSec = null;
   winnerDeclaredForRound = false;
   pendingWinData = null;
@@ -2559,6 +2655,14 @@ function getCompletedPatternLinesContainingLatestBall(cardId, useAutoRule) {
   return { lines: completedLines, idxs: mergedIndices, latestBall: latestBall };
 }
 
+/* Automatic ሲሆን አሸናፊ ቁጥር ከወጣ ከ 1 ሰከንድ በኋላ BINGO! ማለት */
+function scheduleAutoWinCheckAfter1Sec() {
+  clearTimeout(autoWinDelayTimer);
+  autoWinDelayTimer = setTimeout(() => {
+    checkAutoWinIfEligible();
+  }, 1000);
+}
+
 function checkAutoWinIfEligible() {
   if (!isGameRunning || isWatchLiveMode || selectedCards.length === 0 || !autoMarkEnabled || winnerDeclaredForRound || pendingWinData) return;
 
@@ -2637,6 +2741,7 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
   winnerDeclaredForRound = true;
   pendingWinData = winners.slice();
   clearInterval(gameInterval);
+  clearTimeout(autoWinDelayTimer);
 
   playWinSound();
 
@@ -2709,10 +2814,12 @@ function resetGame() {
   clearInterval(gameInterval);
   clearInterval(countdownInterval);
   clearTimeout(roundEndResetTimer);
+  clearTimeout(autoWinDelayTimer);
   countdownInterval = null;
   isGameRunning = false;
   isCountingDown = false;
   isWatchLiveMode = false;
+  enteredRoomWaitingForTimer = false;
   currentScreen = 'stake';
   lastCountdownTickSec = null;
   winnerDeclaredForRound = false;
