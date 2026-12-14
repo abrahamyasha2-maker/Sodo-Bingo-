@@ -141,7 +141,7 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 .tab-btn.active{background:var(--hot);color:#fff}
 </style></head><body><main>
 
-<div class="top-4-stats" id="pregame-stats">
+<div class="top-4-stats" id="pregame-stats" hidden style="display:none">
   <div class="stat-box-4">
     <div class="lbl">ተጫዋቾች</div>
     <div class="val" id="st-players" style="color:#22c55e">0</div>
@@ -160,7 +160,7 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
   </div>
 </div>
 
-<div class="live-5-stats" id="livegame-stats" hidden>
+<div class="live-5-stats" id="livegame-stats" hidden style="display:none">
   <div class="stat-box-5">
     <div class="lbl">Game</div>
     <div class="val" id="lv-game-code" style="color:#5eead4">–</div>
@@ -183,7 +183,7 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
   </div>
 </div>
 
-<div class="stake-bar-row" id="stake-bar-row">
+<div class="stake-bar-row" id="stake-bar-row" hidden style="display:none">
   <div class="stake-compact-box">
     <span>መደብ</span>
     <span class="stake-val" id="stake-display">10</span>
@@ -198,18 +198,18 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 </div>
 
 <section id="lobby" style="flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden">
-  <div id="view-live-gate" class="view-live-gate" hidden>
+  <div id="view-live-gate" class="view-live-gate" hidden style="display:none">
     <div class="wait-round-big-msg">እባክዎትን ይህ ጨዋታ እስኪያልቅ ይጠብቁ</div>
     <button type="button" class="view-live-btn" onclick="enterViewLiveMode()">👁️ View Live</button>
   </div>
 
-  <div id="number-selection-container">
+  <div id="number-selection-container" hidden style="display:none">
     <p style="font-size:12px;color:#cbd5e1;font-weight:700;margin:2px 0 3px;text-align:center;flex-shrink:0">የካርቴላ ቁጥር ይምረጡ</p>
     <div id="grid" class="grid"></div>
     <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto;margin-top:4px" hidden></div>
   </div>
 
-  <div id="active-game-area" style="flex:1 1 auto;min-height:0;overflow:hidden;height:100%"></div>
+  <div id="active-game-area" style="flex:1 1 auto;min-height:0;overflow:hidden;height:100%;display:none"></div>
 </section>
 
 <div id="winner-modal" class="md" hidden>
@@ -241,9 +241,6 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 </main>
 
 <script>
-// ==========================================
-// 1. የአንተ Telegram ID እና Firebase URL
-// ==========================================
 const ADMIN_TELEGRAM_IDS = ["9185291088"];
 const FIREBASE_DB_URL = "https://sodo-bingo-default-rtdb.firebaseio.com";
 
@@ -419,7 +416,6 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
-// ድምፅ መሰማት ያለበት View Live ነክቶ ሲገባ ወይም ካርቴላ ይዞ ሲጫወት ብቻ ነው
 function canHearGameAudio() {
   if (!soundEnabled || !isGameRunning) return false;
   const hasOwnCardsInRound = selectedCards.length > 0 || stashedRoundCards.length > 0;
@@ -724,14 +720,43 @@ function getBallLetter(n) {
 
 let pressTimer;
 window.addEventListener('touchstart', () => {
-  ensureAudioContext();
+  if (canHearGameAudio()) ensureAudioContext();
   if (!isCurrentUserAdmin()) return;
   pressTimer = setTimeout(() => { openAdmin(); }, 3000);
 });
 window.addEventListener('touchend', () => { clearTimeout(pressTimer); });
-window.addEventListener('click', () => { ensureAudioContext(); }, { passive: true });
+window.addEventListener('click', () => { if (canHearGameAudio()) ensureAudioContext(); }, { passive: true });
 
-window.addEventListener('DOMContentLoaded', () => {
+// ገጽ እንደተከፈተ ጨዋታ እየተካሄደ መሆኑን ቀድሞ ያጣራል (ካርቴላ መምረጫ ሳይታይ View Live እንዲመጣ)
+async function preloadRoomStateFirst() {
+  if (hasFirebase()) {
+    const roomData = await fbGet('/sodo_bingo_room');
+    if (roomData) {
+      if (roomData.cards && typeof roomData.cards === 'object') {
+        allTakenCards = roomData.cards;
+        const dbMine = Object.entries(roomData.cards)
+          .filter(([_, info]) => info && info.uid === uid)
+          .map(([cardNo]) => Number(cardNo));
+        if (dbMine.length > 0) selectedCards = dbMine;
+      }
+      if (roomData.players && typeof roomData.players === 'object') {
+        activePlayersMap = roomData.players;
+      }
+      const g = roomData.game || null;
+      if (g && typeof g.bonus === 'number') bonusAmount = g.bonus;
+      if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
+      if (g && g.status === 'playing' && g.roundStart) {
+        isGameRunning = true;
+        currentGameCode = g.gameCode || generateGameCode();
+        serverPoolOrder = Array.isArray(g.pool) && g.pool.length === 75 ? g.pool.slice() : buildShuffledPool();
+        roundStartTimestamp = Number(g.roundStart) || Date.now();
+        syncDrawnBallsFromServerClock(false);
+      }
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
   loadWinnerHistory();
   setInterval(checkAndReset12HourWinners, 60000);
   const savedBonus = parseFloat(localStorage.getItem('sodo_game_bonus'));
@@ -744,6 +769,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   initBotRegisteredPlayer();
   bindGridScrollLock();
+  await preloadRoomStateFirst();
   renderCardNumberGrid();
   updateUI();
   startMultiplayerSync();
@@ -860,11 +886,11 @@ function renderAdminRequests(){
 }
 
 $('#grid').onclick = async e => {
-  ensureAudioContext();
   if(isGameRunning) {
     updateUI();
     return;
   }
+  ensureAudioContext();
   const btn = e.target.closest('button[data-no]');
   if(!btn) return;
   const no = +btn.dataset.no;
@@ -1152,7 +1178,28 @@ function enterViewLiveMode() {
   }
 }
 
+function applyTopBarsVisibility() {
+  const preStats = $('#pregame-stats');
+  const stakeBar = $('#stake-bar-row');
+  const liveStats = $('#livegame-stats');
+
+  if (preStats) {
+    preStats.hidden = !!isGameRunning;
+    preStats.style.display = isGameRunning ? 'none' : 'grid';
+  }
+  if (stakeBar) {
+    stakeBar.hidden = !!isGameRunning;
+    stakeBar.style.display = isGameRunning ? 'none' : 'flex';
+  }
+  if (liveStats) {
+    liveStats.hidden = !isGameRunning;
+    liveStats.style.display = isGameRunning ? 'grid' : 'none';
+  }
+}
+
 function updateUI() {
+  applyTopBarsVisibility();
+
   let playerCount = getActivePlayersCount();
   let derash = getDerashAmount();
 
@@ -1181,11 +1228,6 @@ function updateUI() {
     }
   }
 
-  // ጨዋታው ሲጀምር የላይኛው Derash እና መደብ ባር ይጠፋል፣ ውስጥ ያለው 5-ሳጥን ባር ይታያል
-  $('#pregame-stats').hidden = isGameRunning;
-  $('#stake-bar-row').hidden = isGameRunning;
-  $('#livegame-stats').hidden = !isGameRunning;
-
   if (isGameRunning) {
     $('#lv-game-code').textContent = currentGameCode || '–';
     $('#lv-derash').textContent = derash.toFixed(2);
@@ -1197,6 +1239,7 @@ function updateUI() {
   renderLobbyPreview();
   renderGameLayout();
   syncControlButtonsUI();
+  applyTopBarsVisibility();
 }
 
 function renderLobbyPreview() {
@@ -1247,17 +1290,25 @@ function renderGameLayout() {
 
   if (isGameRunning && selectedCards.length === 0 && !isViewLiveMode) {
     numSel.hidden = true;
+    numSel.style.display = 'none';
     container.style.display = 'none';
     container.innerHTML = '';
     gameLayoutInitialized = false;
-    if (viewGate) viewGate.hidden = false;
+    if (viewGate) {
+      viewGate.hidden = false;
+      viewGate.style.display = 'flex';
+    }
     return;
   }
 
-  if (viewGate) viewGate.hidden = true;
+  if (viewGate) {
+    viewGate.hidden = true;
+    viewGate.style.display = 'none';
+  }
 
   if(!isGameRunning || (selectedCards.length === 0 && !isViewLiveMode)) {
     numSel.hidden = false;
+    numSel.style.display = 'flex';
     container.style.display = 'none';
     container.innerHTML = '';
     gameLayoutInitialized = false;
@@ -1265,6 +1316,7 @@ function renderGameLayout() {
   }
 
   numSel.hidden = true;
+  numSel.style.display = 'none';
   container.style.display = 'flex';
 
   const isPlayerWithCards = selectedCards.length > 0 && !isViewLiveMode;
@@ -1409,7 +1461,7 @@ function renderGameLayout() {
 }
 
 async function refreshBoardAndSync() {
-  ensureAudioContext();
+  if (canHearGameAudio()) ensureAudioContext();
   gameLayoutInitialized = false;
   if (hasFirebase()) {
     const roomData = await fbGet('/sodo_bingo_room');
