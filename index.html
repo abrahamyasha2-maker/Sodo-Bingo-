@@ -749,8 +749,9 @@ async function preloadRoomStateFirst() {
       const g = roomData.game || null;
       if (g && typeof g.bonus === 'number') bonusAmount = g.bonus;
       if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
-      if (g && g.status === 'countdown' && g.countdownEnd && Number(g.countdownEnd) > Date.now()) {
-        localCountdownDeadline = Number(g.countdownEnd);
+      if (g && g.status === 'countdown' && g.countdownEnd) {
+        const rawEnd = Number(g.countdownEnd);
+        localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
         startCountdown();
       }
       if (g && g.status === 'playing' && g.roundStart) {
@@ -987,6 +988,7 @@ $('#grid').onclick = async e => {
   const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
   if (!hasAnySelectedInRoom) {
     clearInterval(countdownInterval);
+    countdownInterval = null;
     isCountingDown = false;
     lastCountdownTickSec = null;
     localCountdownDeadline = null;
@@ -1093,6 +1095,7 @@ function startCountdown() {
     const stillHasCards = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
     if (isGameRunning || !stillHasCards) {
       clearInterval(countdownInterval);
+      countdownInterval = null;
       if (!stillHasCards && !isGameRunning) {
         isCountingDown = false;
         lastCountdownTickSec = null;
@@ -1105,6 +1108,7 @@ function startCountdown() {
     const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
     if (rawRem <= 0) {
       clearInterval(countdownInterval);
+      countdownInterval = null;
       isCountingDown = false;
       lastCountdownTickSec = null;
       localCountdownDeadline = null;
@@ -1620,6 +1624,7 @@ function startSynchronizedRoundFromServer(gameState) {
 
 function startBallTickerLoop() {
   clearInterval(countdownInterval);
+  countdownInterval = null;
   isGameRunning = true;
   isCountingDown = false;
   lastCountdownTickSec = null;
@@ -1778,31 +1783,7 @@ function startMultiplayerSync() {
 
     const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
 
-    if (!isGameRunning && g && g.status === 'countdown' && g.countdownEnd && hasAnySelectedInRoom) {
-      const serverDeadline = Number(g.countdownEnd);
-      if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverDeadline) > 1500) {
-        localCountdownDeadline = serverDeadline;
-      }
-      const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
-      isCountingDown = rawRem > 0;
-      if (!countdownInterval) startCountdown();
-      if (rawRem > 0) {
-        handleCountdownTick(rawRem);
-      } else if (selectedCards.length > 0) {
-        if (!g.roundStart) {
-          const poolToUse = (Array.isArray(g.pool) && g.pool.length === 75) ? g.pool : buildShuffledPool();
-          const codeToUse = g.gameCode || generateGameCode();
-          await fbPatch('/sodo_bingo_room/game', {
-            status: 'playing',
-            gameCode: codeToUse,
-            roundStart: Date.now(),
-            pool: poolToUse
-          });
-        }
-        const refreshed = await fbGet('/sodo_bingo_room/game');
-        startSynchronizedRoundFromServer(refreshed || g);
-      }
-    } else if (!isGameRunning && g && g.status === 'playing' && g.roundStart) {
+    if (!isGameRunning && g && g.status === 'playing' && g.roundStart) {
       startSynchronizedRoundFromServer(g);
     } else if (isGameRunning && g && g.status === 'playing' && g.roundStart) {
       if (Array.isArray(g.pool) && g.pool.length === 75) {
@@ -1810,8 +1791,19 @@ function startMultiplayerSync() {
         roundStartTimestamp = Number(g.roundStart);
         syncDrawnBallsFromServerClock(true);
       }
-    } else if (!isGameRunning && hasAnySelectedInRoom && !isCountingDown) {
-      startCountdown();
+    } else if (!isGameRunning && hasAnySelectedInRoom) {
+      const serverEnd = (g && g.countdownEnd) ? Number(g.countdownEnd) : 0;
+      if (serverEnd > Date.now()) {
+        if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverEnd) > 1500) {
+          localCountdownDeadline = serverEnd;
+        }
+      } else if (!localCountdownDeadline || localCountdownDeadline <= Date.now()) {
+        localCountdownDeadline = Date.now() + 30000;
+      }
+      isCountingDown = true;
+      if (!countdownInterval) startCountdown();
+      const rawRem = Math.max(1, Math.ceil((localCountdownDeadline - Date.now()) / 1000));
+      handleCountdownTick(rawRem);
     } else if (!isGameRunning && !hasAnySelectedInRoom) {
       clearInterval(countdownInterval);
       countdownInterval = null;
