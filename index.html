@@ -25,7 +25,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 .stat-box-5 .lbl{font-size:10px;color:#cbd5e1;font-weight:700;margin-bottom:1px}
 .stat-box-5 .val{font-size:12px;font-weight:800;color:#ffffff;line-height:1.15}
 
-.stake-bar-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0}
+.stake-bar-row{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;flex-shrink:0}
 .stake-compact-box{background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:3px 9px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;min-height:22px}
 .stake-val{color:#f8fafc;font-size:12px;font-weight:800}
 
@@ -39,10 +39,13 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
   animation: slowBonusBlink 1.8s ease-in-out infinite;
 }
 
-.view-live-gate{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border-radius:14px;padding:24px 16px;text-align:center;border:1px solid rgba(255,255,255,0.1);gap:18px}
-.wait-round-big-msg{font-size:20px;font-weight:900;color:#f8fafc;line-height:1.45;max-width:320px}
-.view-live-btn{width:100%;max-width:300px;background:linear-gradient(90deg,#f97316,#ea580c);color:#ffffff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(249,115,22,0.4)}
-.view-live-btn:active{transform:scale(0.98)}
+.view-live-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#162038;border:1px solid rgba(249,115,22,0.5);border-radius:9px;padding:6px 10px;margin-bottom:4px;flex-shrink:0}
+.view-live-banner-txt{font-size:11px;font-weight:800;color:#fde68a}
+.view-live-open-btn{background:linear-gradient(90deg,#f97316,#ea580c);color:#ffffff;border:0;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+
+.view-live-page{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px}
+.view-live-page-top{display:flex;align-items:center;justify-content:space-between;background:#162038;border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:6px 10px;flex-shrink:0}
+.back-lobby-btn{background:#334155;color:#fff;border:0;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
 
 .main-layout{display:grid;grid-template-columns:132px 1fr;gap:6px;align-items:stretch;flex:1 1 auto;min-height:0;overflow:hidden}
 
@@ -127,7 +130,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 .m{background:var(--ok)!important;color:#fff!important;opacity:1!important;border-color:#86efac!important}
 .taken-other{background:#7f1d1d!important;color:#fca5a5!important;opacity:0.85!important;border-color:#ef4444!important}
 
-.taken-mini-toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,23,42,0.95);color:#fca5a5;border:1px solid rgba(239,68,68,0.65);border-radius:999px;padding:5px 14px;font-size:11.5px;font-weight:800;z-index:90;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.45);white-space:nowrap}
+.taken-mini-toast{position:fixed;left:50%;top:10px;transform:translateX(-50%);background:rgba(15,23,42,0.96);color:#fca5a5;border:1px solid rgba(239,68,68,0.75);border-radius:999px;padding:6px 16px;font-size:12px;font-weight:800;z-index:120;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.5);white-space:nowrap}
 
 .md{position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
 .md>div{background:var(--card);border-radius:16px;padding:18px;max-width:360px;width:100%;text-align:center;border:1px solid rgba(255,255,255,0.12)}
@@ -189,19 +192,26 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
     <span class="stake-val" id="stake-display">10</span>
   </div>
 
-  <div class="bonus-standalone-badge bonus-slow-blink" id="lobby-bonus-badge" hidden>1000+</div>
+  <div class="bonus-standalone-badge bonus-slow-blink" id="lobby-bonus-badge" hidden>Bonus 1000+</div>
 </div>
 
 <section id="lobby" style="flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden">
-  <div id="view-live-gate" class="view-live-gate" hidden style="display:none">
-    <div class="wait-round-big-msg">እባክዎትን ይህ ጨዋታ እስኪያልቅ ይጠብቁ</div>
-    <button type="button" class="view-live-btn" onclick="enterViewLiveMode()">👁️ View Live</button>
-  </div>
-
   <div id="number-selection-container" hidden style="display:none">
+    <div id="view-live-banner" class="view-live-banner" hidden>
+      <span class="view-live-banner-txt">ጨዋታ እየተካሄደ ነው</span>
+      <button type="button" class="view-live-open-btn" onclick="openViewLivePage()">👁️ View Live</button>
+    </div>
     <p style="font-size:12px;color:#cbd5e1;font-weight:700;margin:2px 0 3px;text-align:center;flex-shrink:0">የካርቴላ ቁጥር ይምረጡ</p>
     <div id="grid" class="grid"></div>
     <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto;margin-top:4px" hidden></div>
+  </div>
+
+  <div id="view-live-page" class="view-live-page" hidden style="display:none">
+    <div class="view-live-page-top">
+      <b style="font-size:12px;color:#fb923c">👁️ View Live</b>
+      <button type="button" class="back-lobby-btn" onclick="backFromViewLivePage()">← ወደ ምርጫ</button>
+    </div>
+    <div id="view-live-board-host" style="flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column"></div>
   </div>
 
   <div id="active-game-area" style="flex:1 1 auto;min-height:0;overflow:hidden;height:100%;display:none"></div>
@@ -219,7 +229,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
   <div style="max-width:360px">
     <h3 style="margin:0 0 8px">የአስተዳዳሪ መቆጣጠሪያ</h3>
     <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
-      <button class="tab-btn active" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Speed</button>
+      <button class="tab-btn active" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Point</button>
       <button class="tab-btn" id="tab-deposits" onclick="switchAdminTab('deposits')">Deposit</button>
       <button class="tab-btn" id="tab-withdraws" onclick="switchAdminTab('withdraws')">Withdraw</button>
       <button class="tab-btn" id="tab-winners" onclick="switchAdminTab('winners')">Winners</button>
@@ -235,10 +245,12 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 const ADMIN_TELEGRAM_IDS = ["9185291088"];
 const FIREBASE_DB_URL = "https://sodo-bingo-default-rtdb.firebaseio.com";
 
-const $=q=>document.querySelector(q),NC=600,MAX=4,STK=10,POINTS_PER_CARD=2,POINT_COST_PER_CARD=10;
+const $=q=>document.querySelector(q),NC=600,MAX=4,STK=10,POINT_COST_PER_CARD=10;
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 let uid="",tgName="",tgUsername="",tgId="",balance=0,userPoints=0,selectedCards=[];
 let cardPaymentSource={};
+let pointsAwardedPerCard={};
+let pendingPickLocks = new Set();
 let stashedRoundCards = [];
 let allTakenCards = {};
 let activePlayersMap = {};
@@ -256,7 +268,7 @@ let lastStepIndexProcessed = -1;
 let manualMarkedByCard = {};
 let lockedCards = {};
 let autoMarkEnabled = true;
-let isViewLiveMode = false;
+let isViewLivePageOpen = false;
 let isGameRunning = false;
 let isCountingDown = false;
 let timeLeft = 30;
@@ -266,6 +278,7 @@ let winningBallNum = null;
 let gameLayoutInitialized = false;
 let currentGameCode = "";
 let bonusAmount = 0;
+let pointsPerCard = 2;
 let callIntervalSec = 6;
 let audioCtx = null;
 let soundEnabled = true;
@@ -461,8 +474,12 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
+function isPlayerInActiveGame() {
+  return isGameRunning && (selectedCards.length > 0 || stashedRoundCards.length > 0);
+}
+
 function isInsideLiveGame() {
-  return isGameRunning && (selectedCards.length > 0 || stashedRoundCards.length > 0 || isViewLiveMode);
+  return isGameRunning && (selectedCards.length > 0 || stashedRoundCards.length > 0 || isViewLivePageOpen);
 }
 
 function canHearGameAudio() {
@@ -783,9 +800,11 @@ async function preloadRoomStateFirst() {
       await syncDepositsAndWithdrawsFromRoom(roomData);
       if (roomData.cards && typeof roomData.cards === 'object') {
         allTakenCards = roomData.cards;
-        const dbMine = Object.entries(roomData.cards)
-          .filter(([_, info]) => info && info.uid === uid)
-          .map(([cardNo]) => Number(cardNo));
+        const dbMine = Array.from(new Set(
+          Object.entries(roomData.cards)
+            .filter(([_, info]) => info && info.uid === uid)
+            .map(([cardNo]) => Number(cardNo))
+        ));
         if (dbMine.length > 0) selectedCards = dbMine;
       }
       if (roomData.players && typeof roomData.players === 'object') {
@@ -793,14 +812,16 @@ async function preloadRoomStateFirst() {
       }
       const g = roomData.game || null;
       if (g && typeof g.bonus === 'number') bonusAmount = g.bonus;
+      if (g && Number(g.pointsPerCard) >= 1) pointsPerCard = parseInt(g.pointsPerCard, 10);
       if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
+      const hasAnyCards = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
       if (g && g.status === 'playing' && g.roundStart) {
         isGameRunning = true;
         currentGameCode = g.gameCode || generateGameCode();
         serverPoolOrder = Array.isArray(g.pool) && g.pool.length === 75 ? g.pool.slice() : buildShuffledPool();
         roundStartTimestamp = Number(g.roundStart) || Date.now();
         syncDrawnBallsFromServerClock(false);
-      } else if (g && g.status === 'countdown' && g.countdownEnd) {
+      } else if (g && g.status === 'countdown' && g.countdownEnd && hasAnyCards) {
         const rawEnd = Number(g.countdownEnd);
         localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
         startCountdown();
@@ -816,6 +837,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   const savedBonus = parseFloat(localStorage.getItem('sodo_game_bonus'));
   if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus > 0) {
     bonusAmount = Math.round(savedBonus * 100) / 100;
+  }
+  const savedPtsPerCard = parseInt(localStorage.getItem('sodo_points_per_card'), 10);
+  if (!isNaN(savedPtsPerCard) && savedPtsPerCard >= 1) {
+    pointsPerCard = savedPtsPerCard;
   }
   const savedSpeed = parseInt(localStorage.getItem('sodo_call_interval_sec'), 10);
   if ([4, 5, 6, 7, 8].includes(savedSpeed)) {
@@ -881,11 +906,16 @@ function switchAdminTab(tab){
 function saveAdminBonusAndSpeed(){
   if (!isCurrentUserAdmin()) return;
   const val = parseFloat($('#admin-bonus-input').value);
+  const ptsVal = parseInt($('#admin-pts-per-card-input').value, 10);
   const speedVal = parseInt($('#admin-speed-select').value, 10);
   if(isNaN(val) || val < 0) return showTakenToast('ትክክለኛ የቦነስ መጠን ያስገቡ');
+  if(isNaN(ptsVal) || ptsVal < 1) return showTakenToast('Point ከ 1 ወይም በላይ መሆን አለበት');
 
   bonusAmount = Math.round(val * 100) / 100;
   localStorage.setItem('sodo_game_bonus', String(bonusAmount));
+
+  pointsPerCard = ptsVal;
+  localStorage.setItem('sodo_points_per_card', String(pointsPerCard));
 
   if ([4, 5, 6, 7, 8].includes(speedVal)) {
     callIntervalSec = speedVal;
@@ -893,11 +923,15 @@ function saveAdminBonusAndSpeed(){
   }
 
   if (hasFirebase()) {
-    fbPatch('/sodo_bingo_room/game', { bonus: bonusAmount, callIntervalSec: callIntervalSec });
+    fbPatch('/sodo_bingo_room/game', {
+      bonus: bonusAmount,
+      pointsPerCard: pointsPerCard,
+      callIntervalSec: callIntervalSec
+    });
   }
 
   updateUI();
-  showTakenToast(`ተቀይሯል (${callIntervalSec}s)`);
+  showTakenToast(`ተቀይሯል (Point/ካርቴላ: ${pointsPerCard}, ${callIntervalSec}s)`);
 }
 
 async function addManualDepositRequest() {
@@ -961,20 +995,26 @@ async function deleteDepositRequest(id) {
   renderAdminRequests();
 }
 
-async function addManualWithdrawRequest() {
-  if (!isCurrentUserAdmin()) return;
-  const targetUser = normalizeUsername($('#admin-wit-user').value || tgUsername);
-  const amt = parseFloat($('#admin-wit-amt').value);
-  const accInfo = ($('#admin-wit-acc').value || '').trim() || 'Telebirr/CBE';
-  if (isNaN(amt) || amt <= 0) return showTakenToast('ትክክለኛ የገንዘብ መጠን ያስገቡ');
+async function submitWithdrawRequest(amount, accountInfo, targetUsername) {
+  const amt = Math.round(Number(amount) * 100) / 100;
+  if (isNaN(amt) || amt <= 0) {
+    showTakenToast('ትክክለኛ የማውጫ መጠን ያስገቡ');
+    return null;
+  }
+  if (balance < amt) {
+    showTakenToast('በቂ ቀሪ ሒሳብ የለም');
+    return null;
+  }
+
+  updateBalance(Number(balance) - amt);
 
   const id = 'wit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
   const item = {
     id: id,
     uid: uid,
-    username: targetUser,
-    amount: Math.round(amt * 100) / 100,
-    account: accInfo,
+    username: normalizeUsername(targetUsername || tgUsername),
+    amount: amt,
+    account: (accountInfo || '').trim() || 'Telebirr/CBE',
     status: 'pending',
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   };
@@ -984,8 +1024,19 @@ async function addManualWithdrawRequest() {
   if (hasFirebase()) {
     await fbSet(`/sodo_bingo_room/withdraws/${id}`, item);
   }
-  showTakenToast('የ Withdraw ጥያቄ ተመዝግቧል');
-  renderAdminRequests();
+  showTakenToast(`Withdraw ${amt.toFixed(2)} ተልኳል`);
+  return item;
+}
+window.submitWithdrawRequest = submitWithdrawRequest;
+
+async function addManualWithdrawRequest() {
+  const targetUser = $('#admin-wit-user') ? $('#admin-wit-user').value : tgUsername;
+  const amt = $('#admin-wit-amt') ? parseFloat($('#admin-wit-amt').value) : 0;
+  const accInfo = $('#admin-wit-acc') ? $('#admin-wit-acc').value : 'Telebirr/CBE';
+  const created = await submitWithdrawRequest(amt, accInfo, targetUser);
+  if (created && isCurrentUserAdmin()) {
+    renderAdminRequests();
+  }
 }
 
 async function approveWithdrawRequest(id) {
@@ -1019,7 +1070,7 @@ async function deleteWithdrawRequest(id) {
   if (hasFirebase()) {
     await fbDelete(`/sodo_bingo_room/withdraws/${fbKey}`);
   }
-  showTakenToast('የ Withdraw ጥያቄ ተሰርዟል');
+  showTakenToast(`ተሰርዟል (${amt.toFixed(2)} ተመልሷል)`);
   renderAdminRequests();
 }
 
@@ -1029,8 +1080,10 @@ function renderAdminRequests(){
   if(adminTab === 'bonus') {
     list.innerHTML = `
       <div class="admin-req-box">
-        <b>የአሁኑ Bonus (ለዚህ ዙር):</b> ${bonusAmount > 0 ? bonusAmount + '+' : 'አልተቀመጠም'}<br>
-        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="የ Bonus መጠን (0 = ይደበቃል)">
+        <b>የአሁኑ Bonus:</b> ${bonusAmount > 0 ? `Bonus ${bonusAmount}+` : 'አልተቀመጠም'}<br>
+        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="የ Bonus መጠን (ምሳሌ: 1000)">
+        <b>Point በካርቴላ (1 ወይም ከዚያ በላይ):</b><br>
+        <input type="number" id="admin-pts-per-card-input" class="input-field" style="margin-top:6px;margin-bottom:8px" min="1" value="${pointsPerCard}" placeholder="Point per card (1+)">
         <b>የቁጥር ጥሪ ፍጥነት (ሰከንድ):</b><br>
         <select id="admin-speed-select" class="input-field" style="margin-top:6px;margin-bottom:8px">
           <option value="4" ${callIntervalSec===4?'selected':''}>4 ሰከንድ</option>
@@ -1075,18 +1128,18 @@ function renderAdminRequests(){
           <span style="color:#cbd5e1">ሒሳብ: ${r.account || '–'} | ሰዓት: ${r.time || '–'}</span>
           <div style="display:flex;gap:6px;margin-top:6px">
             <button type="button" class="btn" style="flex:1" onclick="approveWithdrawRequest('${r.id}')">አረጋግጥ</button>
-            <button type="button" class="btn btn-danger" style="flex:1" onclick="deleteWithdrawRequest('${r.id}')">ሰርዝ</button>
+            <button type="button" class="btn btn-danger" style="flex:1" onclick="deleteWithdrawRequest('${r.id}')">ሰርዝ & መልስ</button>
           </div>
         </div>
       `).join('');
 
     list.innerHTML = `
       <div class="admin-req-box">
-        <b>አዲስ Withdraw መመዝገቢያ:</b>
+        <b>አዲስ Withdraw ጥያቄ መላኪያ:</b>
         <input type="text" id="admin-wit-user" class="input-field" style="margin-top:5px;margin-bottom:5px" value="${tgUsername}" placeholder="@username">
         <input type="number" id="admin-wit-amt" class="input-field" style="margin-bottom:5px" placeholder="የማውጫ መጠን (ብር)">
         <input type="text" id="admin-wit-acc" class="input-field" style="margin-bottom:6px" placeholder="ስልክ ወይም የባንክ ሒሳብ">
-        <button type="button" class="btn btn-warn" style="width:100%" onclick="addManualWithdrawRequest()">Withdraw አክል</button>
+        <button type="button" class="btn btn-warn" style="width:100%" onclick="addManualWithdrawRequest()">Withdraw ላክ (ከሒሳብ ይቀንሳል)</button>
       </div>
       ${rowsHtml}
     `;
@@ -1115,9 +1168,18 @@ $('#grid').onclick = async e => {
   const btn = e.target.closest('button[data-no]');
   if(!btn) return;
   const no = +btn.dataset.no;
-  if(!no) return;
+  if(!no || no < 1 || no > NC) return;
+  if (pendingPickLocks.has(no)) return;
 
-  if (hasFirebase()) {
+  const isMine = selectedCards.includes(no);
+  const takenInfo = allTakenCards[String(no)];
+
+  if (!isMine && takenInfo && takenInfo.uid !== uid) {
+    showTakenToast('ይህ ካርቴላ ተይዟል');
+    return;
+  }
+
+  if (!isMine && hasFirebase()) {
     const latestCard = await fbGet(`/sodo_bingo_room/cards/${no}`);
     if (latestCard && latestCard.uid && latestCard.uid !== uid) {
       allTakenCards[String(no)] = latestCard;
@@ -1127,132 +1189,135 @@ $('#grid').onclick = async e => {
     }
   }
 
-  const takenInfo = allTakenCards[String(no)];
-  const isMine = selectedCards.includes(no);
-
-  if (!isMine && takenInfo && takenInfo.uid !== uid) {
-    showTakenToast('ይህ ካርቴላ ተይዟል');
-    return;
-  }
-
+  pendingPickLocks.add(no);
   lastCardPickTs = Date.now();
 
-  if (isMine) {
-    const payType = cardPaymentSource[no] || 'balance';
-    selectedCards = selectedCards.filter(c => c !== no);
-    delete cardPaymentSource[no];
+  try {
+    if (isMine) {
+      const payType = cardPaymentSource[no] || 'balance';
+      const ptsToRemove = typeof pointsAwardedPerCard[no] === 'number' ? pointsAwardedPerCard[no] : pointsPerCard;
+      selectedCards = Array.from(new Set(selectedCards.filter(c => c !== no)));
+      delete cardPaymentSource[no];
+      delete pointsAwardedPerCard[no];
 
-    let nextPts = Math.max(0, userPoints - POINTS_PER_CARD);
-    if (payType === 'points') {
-      nextPts += POINT_COST_PER_CARD;
-      updatePoints(nextPts);
+      let nextPts = Math.max(0, userPoints - ptsToRemove);
+      if (payType === 'points') {
+        nextPts += POINT_COST_PER_CARD;
+        updatePoints(nextPts);
+      } else {
+        updatePoints(nextPts);
+        updateBalance(Number(balance) + STK);
+      }
+
+      delete allTakenCards[String(no)];
+      if (!activePlayersMap[uid]) activePlayersMap[uid] = { uid: uid, username: tgUsername };
+      activePlayersMap[uid].cardIds = selectedCards.slice();
+      activePlayersMap[uid].cardCount = selectedCards.length;
+      activePlayersMap[uid].lastSeen = Date.now();
+
+      renderCardNumberGrid();
+      updateUI();
+
+      if (hasFirebase()) {
+        await fbDelete(`/sodo_bingo_room/cards/${no}`);
+        await pushMyPresence();
+      }
     } else {
-      updatePoints(nextPts);
-      updateBalance(Number(balance) + STK);
+      if (selectedCards.length >= MAX) {
+        showTakenToast('እስከ 4 ካርቴላ ብቻ ነው');
+        return;
+      }
+
+      let nextPts = userPoints;
+      if (balance >= STK) {
+        updateBalance(Number(balance) - STK);
+        cardPaymentSource[no] = 'balance';
+      } else if (userPoints >= POINT_COST_PER_CARD) {
+        nextPts = Math.max(0, userPoints - POINT_COST_PER_CARD);
+        cardPaymentSource[no] = 'points';
+      } else {
+        showTakenToast('በቂ ሒሳብ ወይም Point የለም');
+        return;
+      }
+
+      const grantedPts = Math.max(1, parseInt(pointsPerCard, 10) || 2);
+      selectedCards = Array.from(new Set([...selectedCards, no]));
+      pointsAwardedPerCard[no] = grantedPts;
+      updatePoints(nextPts + grantedPts);
+
+      allTakenCards[String(no)] = { uid: uid, username: tgUsername };
+      activePlayersMap[uid] = {
+        uid: uid,
+        username: tgUsername,
+        cardIds: selectedCards.slice(),
+        cardCount: selectedCards.length,
+        autoMarkEnabled: autoMarkEnabled,
+        lastSeen: Date.now()
+      };
+
+      renderCardNumberGrid();
+      updateUI();
+
+      if (hasFirebase()) {
+        await fbSet(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
+        await pushMyPresence();
+      }
     }
 
-    delete allTakenCards[String(no)];
-    if (!activePlayersMap[uid]) activePlayersMap[uid] = { uid: uid, username: tgUsername };
-    activePlayersMap[uid].cardIds = selectedCards.slice();
-    activePlayersMap[uid].cardCount = selectedCards.length;
-    activePlayersMap[uid].lastSeen = Date.now();
-
-    renderCardNumberGrid();
-    updateUI();
-
-    if (hasFirebase()) {
-      await fbDelete(`/sodo_bingo_room/cards/${no}`);
-      await pushMyPresence();
-    }
-  } else {
-    if (selectedCards.length >= MAX) {
-      showTakenToast('እስከ 4 ካርቴላ ብቻ ነው');
-      return;
-    }
-
-    let nextPts = userPoints;
-    if (balance >= STK) {
-      updateBalance(Number(balance) - STK);
-      cardPaymentSource[no] = 'balance';
-    } else if (userPoints >= POINT_COST_PER_CARD) {
-      nextPts = Math.max(0, userPoints - POINT_COST_PER_CARD);
-      cardPaymentSource[no] = 'points';
+    const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
+    if (!hasAnySelectedInRoom) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      isCountingDown = false;
+      lastCountdownTickSec = null;
+      localCountdownDeadline = null;
+      timeLeft = 30;
+      $('#st-timer').textContent = '30s';
+      if (hasFirebase()) {
+        await fbSet('/sodo_bingo_room/game', {
+          status: 'idle',
+          gameCode: '',
+          countdownEnd: null,
+          roundStart: null,
+          pool: null,
+          bonus: bonusAmount,
+          pointsPerCard: pointsPerCard,
+          callIntervalSec: callIntervalSec,
+          winnerDeclared: false,
+          lastWinInfo: null
+        });
+      }
     } else {
-      showTakenToast('በቂ ሒሳብ ወይም Point የለም');
-      return;
+      if (!isCountingDown || !localCountdownDeadline || localCountdownDeadline <= Date.now()) {
+        localCountdownDeadline = Date.now() + 30000;
+      }
+      startCountdown();
+      if (hasFirebase()) {
+        const existingGame = await fbGet('/sodo_bingo_room/game');
+        const sharedPool = (existingGame && Array.isArray(existingGame.pool) && existingGame.pool.length === 75)
+          ? existingGame.pool
+          : buildShuffledPool();
+        const sharedCode = (existingGame && existingGame.gameCode) ? existingGame.gameCode : generateGameCode();
+        const sharedDeadline = (existingGame && existingGame.status === 'countdown' && Number(existingGame.countdownEnd) > Date.now())
+          ? Number(existingGame.countdownEnd)
+          : localCountdownDeadline;
+        localCountdownDeadline = sharedDeadline;
+        await fbPatch('/sodo_bingo_room/game', {
+          status: 'countdown',
+          gameCode: sharedCode,
+          countdownEnd: sharedDeadline,
+          roundStart: null,
+          pool: sharedPool,
+          bonus: bonusAmount,
+          pointsPerCard: pointsPerCard,
+          callIntervalSec: callIntervalSec,
+          winnerDeclared: false,
+          lastWinInfo: null
+        });
+      }
     }
-
-    selectedCards.push(no);
-    updatePoints(nextPts + POINTS_PER_CARD);
-
-    allTakenCards[String(no)] = { uid: uid, username: tgUsername };
-    activePlayersMap[uid] = {
-      uid: uid,
-      username: tgUsername,
-      cardIds: selectedCards.slice(),
-      cardCount: selectedCards.length,
-      autoMarkEnabled: autoMarkEnabled,
-      lastSeen: Date.now()
-    };
-
-    renderCardNumberGrid();
-    updateUI();
-
-    if (hasFirebase()) {
-      await fbSet(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
-      await pushMyPresence();
-    }
-  }
-
-  const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-  if (!hasAnySelectedInRoom) {
-    clearInterval(countdownInterval);
-    countdownInterval = null;
-    isCountingDown = false;
-    lastCountdownTickSec = null;
-    localCountdownDeadline = null;
-    timeLeft = 30;
-    $('#st-timer').textContent = '30s';
-    if (hasFirebase()) {
-      await fbSet('/sodo_bingo_room/game', {
-        status: 'idle',
-        gameCode: '',
-        countdownEnd: null,
-        roundStart: null,
-        pool: null,
-        bonus: bonusAmount,
-        callIntervalSec: callIntervalSec,
-        winnerDeclared: false,
-        lastWinInfo: null
-      });
-    }
-  } else {
-    if (!isCountingDown || !localCountdownDeadline || localCountdownDeadline <= Date.now()) {
-      localCountdownDeadline = Date.now() + 30000;
-    }
-    startCountdown();
-    if (hasFirebase()) {
-      const existingGame = await fbGet('/sodo_bingo_room/game');
-      const sharedPool = (existingGame && Array.isArray(existingGame.pool) && existingGame.pool.length === 75)
-        ? existingGame.pool
-        : buildShuffledPool();
-      const sharedCode = (existingGame && existingGame.gameCode) ? existingGame.gameCode : generateGameCode();
-      const sharedDeadline = (existingGame && existingGame.status === 'countdown' && Number(existingGame.countdownEnd) > Date.now())
-        ? Number(existingGame.countdownEnd)
-        : localCountdownDeadline;
-      localCountdownDeadline = sharedDeadline;
-      await fbPatch('/sodo_bingo_room/game', {
-        status: 'countdown',
-        gameCode: sharedCode,
-        countdownEnd: sharedDeadline,
-        roundStart: null,
-        pool: sharedPool,
-        bonus: bonusAmount,
-        callIntervalSec: callIntervalSec,
-        winnerDeclared: false,
-        lastWinInfo: null
-      });
-    }
+  } finally {
+    pendingPickLocks.delete(no);
   }
 };
 
@@ -1280,6 +1345,12 @@ function buildShuffledPool() {
 
 function handleCountdownTick(rem) {
   if (isGameRunning) return;
+  const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
+  if (!hasAnySelectedInRoom) {
+    timeLeft = 30;
+    $('#st-timer').textContent = '30s';
+    return;
+  }
   if (rem <= 1) {
     timeLeft = 1;
     $('#st-timer').textContent = '1s';
@@ -1301,7 +1372,13 @@ function handleCountdownTick(rem) {
 
 function startCountdown() {
   const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-  if (isGameRunning || !hasAnySelectedInRoom) return;
+  if (isGameRunning || !hasAnySelectedInRoom) {
+    isCountingDown = false;
+    localCountdownDeadline = null;
+    timeLeft = 30;
+    $('#st-timer').textContent = '30s';
+    return;
+  }
   isCountingDown = true;
   if (!localCountdownDeadline || localCountdownDeadline <= Date.now()) {
     localCountdownDeadline = Date.now() + 30000;
@@ -1315,13 +1392,11 @@ function startCountdown() {
     if (isGameRunning || !stillHasCards) {
       clearInterval(countdownInterval);
       countdownInterval = null;
-      if (!stillHasCards && !isGameRunning) {
-        isCountingDown = false;
-        lastCountdownTickSec = null;
-        localCountdownDeadline = null;
-        timeLeft = 30;
-        $('#st-timer').textContent = '30s';
-      }
+      isCountingDown = false;
+      lastCountdownTickSec = null;
+      localCountdownDeadline = null;
+      timeLeft = 30;
+      $('#st-timer').textContent = '30s';
       return;
     }
     const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
@@ -1379,7 +1454,7 @@ function getActivePlayersCount() {
 
 function canSeeLiveOrGameWinner() {
   if (!isGameRunning) return false;
-  return isViewLiveMode || selectedCards.length > 0 || stashedRoundCards.length > 0;
+  return isPlayerInActiveGame() || isViewLivePageOpen;
 }
 
 function isCellMarkedForPlayer(cardId, val) {
@@ -1392,7 +1467,7 @@ function isCellMarkedForPlayer(cardId, val) {
 }
 
 function toggleManualCell(cardId, val) {
-  if (!isGameRunning || isViewLiveMode || selectedCards.length === 0 || val === "FREE") return;
+  if (!isGameRunning || isViewLivePageOpen || selectedCards.length === 0 || val === "FREE") return;
   if (lockedCards[cardId]) return;
   if (autoMarkEnabled) return;
 
@@ -1416,16 +1491,10 @@ function toggleManualCell(cardId, val) {
   updateUI();
 }
 
-function enterViewLiveMode() {
+function openViewLivePage() {
   ensureAudioContext();
-  if (stashedRoundCards.length > 0) {
-    selectedCards = stashedRoundCards.slice();
-    stashedRoundCards = [];
-    isViewLiveMode = false;
-    pushMyPresence();
-  } else {
-    isViewLiveMode = true;
-  }
+  if (!isGameRunning) return;
+  isViewLivePageOpen = true;
   gameLayoutInitialized = false;
   updateUI();
   if (drawnBalls.length > 0 && canHearGameAudio()) {
@@ -1435,6 +1504,12 @@ function enterViewLiveMode() {
       playBallSound(latest);
     }
   }
+}
+
+function backFromViewLivePage() {
+  isViewLivePageOpen = false;
+  gameLayoutInitialized = false;
+  updateUI();
 }
 
 function applyTopBarsVisibility() {
@@ -1471,7 +1546,7 @@ function updateUI() {
   if (bonusBadge) {
     if (!isGameRunning && !isInsideLiveGame() && bonusAmount > 0) {
       bonusBadge.hidden = false;
-      bonusBadge.textContent = `${bonusAmount}+`;
+      bonusBadge.textContent = `Bonus ${bonusAmount}+`;
     } else {
       bonusBadge.hidden = true;
     }
@@ -1495,7 +1570,7 @@ function renderLobbyPreview() {
   const container = $('#selected-cards-preview-container');
   if(!container) return;
 
-  if(isGameRunning || selectedCards.length === 0) {
+  if(isPlayerInActiveGame() || selectedCards.length === 0) {
     renderedPreviewKey = "";
     container.innerHTML = '';
     container.hidden = true;
@@ -1532,122 +1607,144 @@ function renderLobbyPreview() {
   container.innerHTML = '<div class="lobby-cards-2x2">' + cardsHtml + '</div>';
 }
 
+function buildBoardMarkup(isPlayerWithCards) {
+  let mbHtml = `<div class="master-board" id="live-master-board">`;
+  const cols = [
+    {name:'B', min:1, max:15, hCls:'mb-h-b'},
+    {name:'I', min:16, max:30, hCls:'mb-h-i'},
+    {name:'N', min:31, max:45, hCls:'mb-h-n'},
+    {name:'G', min:46, max:60, hCls:'mb-h-g'},
+    {name:'O', min:61, max:75, hCls:'mb-h-o'}
+  ];
+
+  cols.forEach(col => {
+    mbHtml += `<div class="mb-col"><div class="mb-header ${col.hCls}">${col.name}</div>`;
+    for(let n=col.min; n<=col.max; n++) {
+      mbHtml += `<div class="mb-num" data-mb-num="${n}">${n}</div>`;
+    }
+    mbHtml += `</div>`;
+  });
+  mbHtml += `</div>`;
+
+  let leftColHtml = `
+    <div class="left-board-col">
+      ${mbHtml}
+      ${isPlayerWithCards ? `<button type="button" class="refresh-board-btn" onclick="refreshBoardAndSync()">Refresh</button>` : ''}
+    </div>
+  `;
+
+  let cardsHtml = selectedCards.map(cId => {
+    let nums = getCardNumbers(cId);
+    return `
+      <div class="card-preview-box" data-card-id="${cId}">
+        <div class="card-title-row">
+          <b style="font-size:11px;color:var(--hot)">#${cId}</b>
+        </div>
+        <div class="mini-card-grid">
+          <div class="mini-header" style="color:#ef4444">B</div>
+          <div class="mini-header" style="color:#eab308">I</div>
+          <div class="mini-header" style="color:#22c55e">N</div>
+          <div class="mini-header" style="color:#3b82f6">G</div>
+          <div class="mini-header" style="color:#f97316">O</div>
+          ${nums.map((n, idx) => {
+            let label = n === "FREE" ? "★" : n;
+            let clickAttr = n === "FREE" ? "" : `onclick="toggleManualCell(${cId}, ${n})"`;
+            return `<div class="mini-cell" data-cell-idx="${idx}" ${clickAttr}>${label}</div>`;
+          }).join('')}
+        </div>
+        <button type="button" class="card-bingo-btn" data-bingo-btn="${cId}" onclick="claimBingoForCard(${cId})">BINGO</button>
+      </div>
+    `;
+  }).join('');
+
+  const controlsHtml = isPlayerWithCards ? `
+    <div class="controls-below-history">
+      <button type="button" id="auto-mark-btn" class="toggle-pill-btn" onclick="toggleAutoMark()">Auto ON</button>
+      <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
+    </div>
+  ` : `
+    <div class="controls-below-history">
+      <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
+    </div>
+  `;
+
+  const cardsListHtml = isPlayerWithCards
+    ? `<div class="scrollable-cards-container" id="live-scrollable-cards">${cardsHtml}</div>`
+    : `<div class="scrollable-cards-container" id="live-scrollable-cards"><div style="background:var(--card);border-radius:10px;padding:12px;text-align:center;font-size:12px;color:#cbd5e1;font-weight:700">ቀጥታ ጨዋታ እየተመለከቱ ነው</div></div>`;
+
+  let rightHtml = `
+    <div class="right-panel">
+      <div class="live-ball-box">
+        <div class="main-big-ball" id="live-big-ball">–</div>
+        <div class="recent-balls-row" id="live-recent-balls"></div>
+      </div>
+      ${controlsHtml}
+      ${cardsListHtml}
+      ${isPlayerWithCards ? `<button type="button" class="leave-game-btn" onclick="leaveCurrentGame()">Leave</button>` : ''}
+    </div>
+  `;
+
+  return `<div class="main-layout">${leftColHtml}${rightHtml}</div>`;
+}
+
 function renderGameLayout() {
-  const container = $('#active-game-area');
-  const viewGate = $('#view-live-gate');
+  const gameContainer = $('#active-game-area');
+  const livePage = $('#view-live-page');
+  const liveHost = $('#view-live-board-host');
+  const liveBanner = $('#view-live-banner');
   const numSel = $('#number-selection-container');
 
-  if (isGameRunning && selectedCards.length === 0 && !isViewLiveMode) {
-    numSel.hidden = true;
-    numSel.style.display = 'none';
-    container.style.display = 'none';
-    container.innerHTML = '';
+  if (!isGameRunning) {
+    isViewLivePageOpen = false;
+    if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
+    if (liveHost) liveHost.innerHTML = '';
+    if (liveBanner) liveBanner.hidden = true;
+    gameContainer.style.display = 'none';
+    gameContainer.innerHTML = '';
+    numSel.hidden = false;
+    numSel.style.display = 'flex';
     gameLayoutInitialized = false;
-    if (viewGate) {
-      viewGate.hidden = false;
-      viewGate.style.display = 'flex';
+    return;
+  }
+
+  if (selectedCards.length === 0) {
+    gameContainer.style.display = 'none';
+    gameContainer.innerHTML = '';
+    if (isViewLivePageOpen) {
+      numSel.hidden = true;
+      numSel.style.display = 'none';
+      if (liveBanner) liveBanner.hidden = true;
+      if (livePage) {
+        livePage.hidden = false;
+        livePage.style.display = 'flex';
+      }
+      if (!gameLayoutInitialized && liveHost) {
+        liveHost.innerHTML = buildBoardMarkup(false);
+        gameLayoutInitialized = true;
+        syncControlButtonsUI();
+      }
+    } else {
+      if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
+      if (liveHost) liveHost.innerHTML = '';
+      numSel.hidden = false;
+      numSel.style.display = 'flex';
+      if (liveBanner) liveBanner.hidden = false;
+      gameLayoutInitialized = false;
     }
     return;
   }
 
-  if (viewGate) {
-    viewGate.hidden = true;
-    viewGate.style.display = 'none';
-  }
-
-  if(!isGameRunning || (selectedCards.length === 0 && !isViewLiveMode)) {
-    numSel.hidden = false;
-    numSel.style.display = 'flex';
-    container.style.display = 'none';
-    container.innerHTML = '';
-    gameLayoutInitialized = false;
-    return;
-  }
-
+  if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
+  if (liveHost) liveHost.innerHTML = '';
+  if (liveBanner) liveBanner.hidden = true;
   numSel.hidden = true;
   numSel.style.display = 'none';
-  container.style.display = 'flex';
+  gameContainer.style.display = 'flex';
 
-  const isPlayerWithCards = selectedCards.length > 0 && !isViewLiveMode;
+  const isPlayerWithCards = selectedCards.length > 0 && !isViewLivePageOpen;
 
   if(!gameLayoutInitialized) {
-    let mbHtml = `<div class="master-board" id="live-master-board">`;
-    const cols = [
-      {name:'B', min:1, max:15, hCls:'mb-h-b'},
-      {name:'I', min:16, max:30, hCls:'mb-h-i'},
-      {name:'N', min:31, max:45, hCls:'mb-h-n'},
-      {name:'G', min:46, max:60, hCls:'mb-h-g'},
-      {name:'O', min:61, max:75, hCls:'mb-h-o'}
-    ];
-
-    cols.forEach(col => {
-      mbHtml += `<div class="mb-col"><div class="mb-header ${col.hCls}">${col.name}</div>`;
-      for(let n=col.min; n<=col.max; n++) {
-        mbHtml += `<div class="mb-num" data-mb-num="${n}">${n}</div>`;
-      }
-      mbHtml += `</div>`;
-    });
-    mbHtml += `</div>`;
-
-    let leftColHtml = `
-      <div class="left-board-col">
-        ${mbHtml}
-        ${isPlayerWithCards ? `<button type="button" class="refresh-board-btn" onclick="refreshBoardAndSync()">Refresh</button>` : ''}
-      </div>
-    `;
-
-    let cardsHtml = selectedCards.map(cId => {
-      let nums = getCardNumbers(cId);
-      return `
-        <div class="card-preview-box" data-card-id="${cId}">
-          <div class="card-title-row">
-            <b style="font-size:11px;color:var(--hot)">#${cId}</b>
-          </div>
-          <div class="mini-card-grid">
-            <div class="mini-header" style="color:#ef4444">B</div>
-            <div class="mini-header" style="color:#eab308">I</div>
-            <div class="mini-header" style="color:#22c55e">N</div>
-            <div class="mini-header" style="color:#3b82f6">G</div>
-            <div class="mini-header" style="color:#f97316">O</div>
-            ${nums.map((n, idx) => {
-              let label = n === "FREE" ? "★" : n;
-              let clickAttr = n === "FREE" ? "" : `onclick="toggleManualCell(${cId}, ${n})"`;
-              return `<div class="mini-cell" data-cell-idx="${idx}" ${clickAttr}>${label}</div>`;
-            }).join('')}
-          </div>
-          <button type="button" class="card-bingo-btn" data-bingo-btn="${cId}" onclick="claimBingoForCard(${cId})">BINGO</button>
-        </div>
-      `;
-    }).join('');
-
-    const controlsHtml = isPlayerWithCards ? `
-      <div class="controls-below-history">
-        <button type="button" id="auto-mark-btn" class="toggle-pill-btn" onclick="toggleAutoMark()">Auto ON</button>
-        <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
-      </div>
-    ` : `
-      <div class="controls-below-history">
-        <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
-      </div>
-    `;
-
-    const cardsListHtml = isPlayerWithCards
-      ? `<div class="scrollable-cards-container" id="live-scrollable-cards">${cardsHtml}</div>`
-      : `<div class="scrollable-cards-container" id="live-scrollable-cards"><div style="background:var(--card);border-radius:10px;padding:12px;text-align:center;font-size:12px;color:#cbd5e1;font-weight:700">ቀጥታ ጨዋታ እየተመለከቱ ነው</div></div>`;
-
-    let rightHtml = `
-      <div class="right-panel">
-        <div class="live-ball-box">
-          <div class="main-big-ball" id="live-big-ball">–</div>
-          <div class="recent-balls-row" id="live-recent-balls"></div>
-        </div>
-        ${controlsHtml}
-        ${cardsListHtml}
-        ${isPlayerWithCards ? `<button type="button" class="leave-game-btn" onclick="leaveCurrentGame()">Leave</button>` : ''}
-      </div>
-    `;
-
-    container.innerHTML = `<div class="main-layout">${leftColHtml}${rightHtml}</div>`;
+    gameContainer.innerHTML = buildBoardMarkup(isPlayerWithCards);
     gameLayoutInitialized = true;
     syncControlButtonsUI();
   }
@@ -1723,6 +1820,7 @@ async function refreshBoardAndSync() {
         roundStartTimestamp = Number(g.roundStart);
         if (Array.isArray(g.pool) && g.pool.length === 75) serverPoolOrder = g.pool.slice();
         if (typeof g.bonus === 'number') bonusAmount = g.bonus;
+        if (Number(g.pointsPerCard) >= 1) pointsPerCard = parseInt(g.pointsPerCard, 10);
         if ([4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
         syncDrawnBallsFromServerClock(false);
       }
@@ -1736,7 +1834,7 @@ async function leaveCurrentGame() {
     stashedRoundCards = selectedCards.slice();
     selectedCards = [];
   }
-  isViewLiveMode = false;
+  isViewLivePageOpen = false;
   gameLayoutInitialized = false;
   updateUI();
 }
@@ -1766,7 +1864,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
     lastStepIndexProcessed = currentStepIdx;
     updateUI();
 
-    if (autoMarkEnabled && selectedCards.length > 0 && !isViewLiveMode) {
+    if (autoMarkEnabled && selectedCards.length > 0 && !isViewLivePageOpen) {
       checkAutoWinIfEligible();
     } else if (isGameRunning && !winnerDeclaredForRound && !pendingWinData) {
       checkAbsentAutoOnPlayersWin();
@@ -1786,6 +1884,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
           roundStart: null,
           pool: null,
           bonus: 0,
+          pointsPerCard: pointsPerCard,
           callIntervalSec: callIntervalSec,
           winnerDeclared: false,
           lastWinInfo: null
@@ -1816,6 +1915,7 @@ async function beginAutoGame() {
       roundStart: nowTs,
       pool: sharedPool,
       bonus: bonusAmount,
+      pointsPerCard: pointsPerCard,
       callIntervalSec: callIntervalSec,
       winnerDeclared: false,
       lastWinInfo: null
@@ -1835,6 +1935,9 @@ function startSynchronizedRoundFromServer(gameState) {
   roundStartTimestamp = Number(gameState.roundStart) || Date.now();
   if (typeof gameState.bonus === 'number') {
     bonusAmount = gameState.bonus;
+  }
+  if (Number(gameState.pointsPerCard) >= 1) {
+    pointsPerCard = parseInt(gameState.pointsPerCard, 10);
   }
   if ([4, 5, 6, 7, 8].includes(Number(gameState.callIntervalSec))) {
     callIntervalSec = Number(gameState.callIntervalSec);
@@ -1936,7 +2039,7 @@ function startMultiplayerSync() {
 
   const poll = async () => {
     const recentPickGrace = (Date.now() - lastCardPickTs) < 4000;
-    if (!recentPickGrace) {
+    if (!recentPickGrace && pendingPickLocks.size === 0) {
       await pushMyPresence();
     }
 
@@ -1950,7 +2053,7 @@ function startMultiplayerSync() {
 
     await syncDepositsAndWithdrawsFromRoom(roomData);
 
-    if (!recentPickGrace) {
+    if (!recentPickGrace && pendingPickLocks.size === 0) {
       if (roomData.cards && typeof roomData.cards === 'object') {
         allTakenCards = roomData.cards;
       } else {
@@ -1972,11 +2075,13 @@ function startMultiplayerSync() {
       }
     }
 
-    if (!recentPickGrace && stashedRoundCards.length === 0 && !isGameRunning) {
+    if (!recentPickGrace && pendingPickLocks.size === 0 && stashedRoundCards.length === 0 && !isGameRunning) {
       const dbMine = (roomData.cards && typeof roomData.cards === 'object')
-        ? Object.entries(roomData.cards)
-            .filter(([_, info]) => info && info.uid === uid)
-            .map(([cardNo]) => Number(cardNo))
+        ? Array.from(new Set(
+            Object.entries(roomData.cards)
+              .filter(([_, info]) => info && info.uid === uid)
+              .map(([cardNo]) => Number(cardNo))
+          ))
         : [];
       if (dbMine.length > 0 || selectedCards.length === 0) {
         selectedCards = dbMine;
@@ -1990,6 +2095,9 @@ function startMultiplayerSync() {
     const g = roomData.game || null;
     if (g && typeof g.bonus === 'number') {
       bonusAmount = g.bonus;
+    }
+    if (g && Number(g.pointsPerCard) >= 1) {
+      pointsPerCard = parseInt(g.pointsPerCard, 10);
     }
     if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) {
       callIntervalSec = Number(g.callIntervalSec);
@@ -2087,7 +2195,7 @@ function getCompletedLineContainingLatestDrawnBall(cardId, useAutoRule) {
 }
 
 function checkAutoWinIfEligible() {
-  if (!isGameRunning || isViewLiveMode || selectedCards.length === 0 || !autoMarkEnabled || winnerDeclaredForRound || pendingWinData) return;
+  if (!isGameRunning || isViewLivePageOpen || selectedCards.length === 0 || !autoMarkEnabled || winnerDeclaredForRound || pendingWinData) return;
 
   const winCards = [];
   winningIndicesPerCard = {};
@@ -2143,7 +2251,7 @@ function checkAbsentAutoOnPlayersWin() {
 }
 
 function claimBingoForCard(cardId) {
-  if (!isGameRunning || isViewLiveMode || selectedCards.length === 0 || winnerDeclaredForRound || pendingWinData) return;
+  if (!isGameRunning || isViewLivePageOpen || selectedCards.length === 0 || winnerDeclaredForRound || pendingWinData) return;
   if (lockedCards[cardId]) return;
 
   const match = getCompletedLineContainingLatestDrawnBall(cardId, false);
@@ -2217,6 +2325,7 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
         roundStart: null,
         pool: null,
         bonus: 0,
+        pointsPerCard: pointsPerCard,
         callIntervalSec: callIntervalSec,
         winnerDeclared: false,
         lastWinInfo: null
@@ -2232,7 +2341,7 @@ function resetGame() {
   countdownInterval = null;
   isGameRunning = false;
   isCountingDown = false;
-  isViewLiveMode = false;
+  isViewLivePageOpen = false;
   lastCountdownTickSec = null;
   winnerDeclaredForRound = false;
   pendingWinData = null;
@@ -2240,6 +2349,8 @@ function resetGame() {
   localCountdownDeadline = null;
   selectedCards = [];
   cardPaymentSource = {};
+  pointsAwardedPerCard = {};
+  pendingPickLocks.clear();
   stashedRoundCards = [];
   allTakenCards = {};
   drawnBalls = [];
@@ -2259,171 +2370,4 @@ function resetGame() {
   renderCardNumberGrid();
   updateUI();
 }
-</script><script>
-/* SODO BINGO FIXES - ይህን ብሎክ በፋይልዎ መጨረሻ ላይ </body> ከመዝጋቱ በፊት ይለጥፉ */
-(function () {
-  const clean = s => String(s ?? '').replace(/[<>"'&`\\]/g, '');
-  const cleanId = s => String(s ?? '').replace(/[^\w\-]/g, '');
-
-  /* 1. የተጠቃሚ ስም ማጽዳት (XSS መከላከያ) */
-  const origNorm = normalizeUsername;
-  normalizeUsername = (raw, fb) => origNorm(String(raw || '').replace(/[^\w@]/g, ''), fb);
-
-  /* 2. የአድሚን ዝርዝር ከመታየቱ በፊት ማጽዳት */
-  const origRender = renderAdminRequests;
-  renderAdminRequests = function () {
-    const tx = r => ({ ...r, id: cleanId(r.id), fbKey: cleanId(r.fbKey || r.id), username: clean(r.username), refCode: clean(r.refCode), account: clean(r.account), time: clean(r.time) });
-    depositRequests = depositRequests.map(tx);
-    withdrawRequests = withdrawRequests.map(tx);
-    winnerHistory = winnerHistory.map(w => ({ ...w, winner: clean(w.winner), gameCode: clean(w.gameCode), time: clean(w.time), amount: clean(w.amount), cardId: Number(w.cardId) || 0 }));
-    return origRender();
-  };
-
-  /* 3. የአሸናፊ መስኮት ማጽዳት */
-  const origShow = displaySharedWinnerModal;
-  displaySharedWinnerModal = function (w) {
-    if (!w) return;
-    return origShow({
-      ...w,
-      signature: String(w.signature || ''),
-      winnerHandle: normalizeUsername(w.winnerHandle),
-      winners: (Array.isArray(w.winners) ? w.winners : []).map(x => (x && typeof x === 'object')
-        ? { cardId: Number(x.cardId) || 0, idxs: (Array.isArray(x.idxs) ? x.idxs : []).map(Number) }
-        : Number(x) || 0),
-      derashPerWinner: Number(w.derashPerWinner) || 0,
-      bonusPerWinner: Number(w.bonusPerWinner) || 0,
-      winningBall: Number(w.winningBall) || null
-    });
-  };
-
-  /* 4. Deposit/Withdraw የአድሚንን ሒሳብ በስህተት እንዳይነካ */
-  const markOther = (list, id) => {
-    const r = list.find(x => x.id === id || x.fbKey === id);
-    if (r && r.username !== tgUsername) r.uid = 'other_' + r.username;
-  };
-  const oa = approveDepositRequest;
-  approveDepositRequest = id => { markOther(depositRequests, id); return oa(id); };
-  const od = deleteWithdrawRequest;
-  deleteWithdrawRequest = id => { markOther(withdrawRequests, id); return od(id); };
-
-  /* 5. ካርቴላ በአንድ ጊዜ ሁለት ሰው እንዳይይዘው (atomic claim) */
-  async function fbClaim(path, data) {
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' },
-        body: JSON.stringify(data)
-      });
-      if (res.ok) return true;
-      if (res.status === 412) return false;
-      return null;
-    } catch (_) { return null; }
-  }
-  const busy = new Set();
-  const origClick = $('#grid').onclick;
-  $('#grid').onclick = async e => {
-    const btn = e.target.closest('button[data-no]');
-    const no = btn ? +btn.dataset.no : 0;
-    if (!no || isGameRunning || selectedCards.includes(no) || !hasFirebase()) return origClick(e);
-    if (busy.has(no)) return;
-    busy.add(no);
-    lastCardPickTs = Date.now();
-    try {
-      const ok = await fbClaim(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
-      if (ok === null) { showTakenToast('የኔትወርክ ችግር፣ እንደገና ይሞክሩ'); return; }
-      if (ok === false) {
-        const cur = await fbGet(`/sodo_bingo_room/cards/${no}`);
-        if (!cur || cur.uid !== uid) {
-          if (cur) allTakenCards[String(no)] = cur;
-          renderCardNumberGrid();
-          showTakenToast('ይህ ካርቴላ ተይዟል');
-          return;
-        }
-      }
-      lastCardPickTs = Date.now();
-      await origClick(e);
-      if (!selectedCards.includes(no)) await fbDelete(`/sodo_bingo_room/cards/${no}`);
-    } finally { busy.delete(no); }
-  };
-
-  /* 6. አሸናፊ: ሁለት ሰው በአንድ ቁጥር ቢያሸንፍ ሽልማቱ ይካፈላል፣ ጨዋታውን የለቀቀ (Leave) ተጫዋችም ይከፈለዋል */
-  handleWinners = async function (winners, overrideHandle = null, awardToCurrentUser = true) {
-    if (winnerDeclaredForRound || pendingWinData) return;
-    winnerDeclaredForRound = true;
-    pendingWinData = winners.slice();
-    clearInterval(gameInterval);
-    if (!awardToCurrentUser && stashedRoundCards.length && winners.every(c => stashedRoundCards.includes(c))) {
-      awardToCurrentUser = true;
-    }
-    playWinSound();
-
-    const myDerash = getDerashAmount();
-    const myBonus = Number(bonusAmount) || 0;
-    let derashPool = myDerash, bonusVal = myBonus, totalCards = winners.length;
-
-    if (awardToCurrentUser && hasFirebase() && currentGameCode) {
-      const claimPath = `/sodo_bingo_room/winclaims/${currentGameCode}`;
-      await fbSet(`${claimPath}/${uid}`, { cards: winners.length, ball: drawnBalls.length, derash: myDerash, bonus: myBonus, username: tgUsername });
-      await new Promise(r => setTimeout(r, 1500));
-      const claims = await fbGet(claimPath);
-      if (claims && typeof claims === 'object') {
-        const arr = Object.values(claims).filter(c => c && c.ball);
-        if (arr.length) {
-          const first = Math.min(...arr.map(c => c.ball));
-          const same = arr.filter(c => c.ball === first);
-          totalCards = Math.max(winners.length, same.reduce((s, c) => s + (Number(c.cards) || 0), 0));
-          derashPool = Math.max(myDerash, ...same.map(c => Number(c.derash) || 0));
-          bonusVal = Math.max(myBonus, ...same.map(c => Number(c.bonus) || 0));
-        }
-      }
-    }
-
-    const derashPerWinner = derashPool / totalCards;
-    const bonusPerWinner = bonusVal / totalCards;
-    const totalPrize = derashPerWinner + bonusPerWinner;
-    const handle = overrideHandle || tgUsername || '@bot_player';
-    winners.forEach(cId => recordWinnerEntry(handle, cId, totalPrize, currentGameCode));
-
-    const winInfoPayload = {
-      signature: `${currentGameCode || 'round'}_${drawnBalls.length}_${winners.join('-')}_${Date.now()}`,
-      winnerHandle: handle,
-      winners: winners.map(cId => ({ cardId: cId, idxs: winningIndicesPerCard[cId] || [] })),
-      derashPerWinner: derashPerWinner,
-      bonusPerWinner: bonusPerWinner,
-      winningBall: winningBallNum
-    };
-
-    bonusAmount = 0;
-    localStorage.setItem('sodo_game_bonus', '0');
-    if (hasFirebase()) {
-      await fbPatch('/sodo_bingo_room/game', { status: 'finished', bonus: 0, lastWinInfo: winInfoPayload });
-    }
-    displaySharedWinnerModal(winInfoPayload);
-    if (awardToCurrentUser) updateBalance(Number(balance) + totalPrize * winners.length);
-
-    clearTimeout(roundEndResetTimer);
-    roundEndResetTimer = setTimeout(async () => {
-      $('#winner-modal').hidden = true;
-      resetGame();
-      if (hasFirebase()) {
-        await fbDelete('/sodo_bingo_room/cards');
-        await fbDelete('/sodo_bingo_room/winclaims');
-        await fbSet('/sodo_bingo_room/game', {
-          status: 'idle', gameCode: '', countdownEnd: null, roundStart: null, pool: null,
-          bonus: 0, callIntervalSec: callIntervalSec, winnerDeclared: false, lastWinInfo: null
-        });
-      }
-    }, 3500);
-  };
-
-  /* 7. ቴሌግራም: ሲያንሸራትቱ በስህተት መተግበሪያው እንዳይዘጋ፣ ሲዘጋ ማረጋገጫ እንዲጠይቅ */
-  try {
-    const t = window.Telegram && window.Telegram.WebApp;
-    if (t) {
-      if (t.disableVerticalSwipes) t.disableVerticalSwipes();
-      if (t.enableClosingConfirmation) t.enableClosingConfirmation();
-    }
-  } catch (_) {}
-})();
-</script>
-</body></html>
+</script></body></html>
