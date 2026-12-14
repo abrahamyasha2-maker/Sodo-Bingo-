@@ -24,17 +24,14 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .btn-warn{background:#f59e0b;color:#000}
 .btn-danger{background:#ef4444;color:#fff}
 
-/* Top User Header on Stake / Lobby Screen */
 .brand-top-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px;flex-shrink:0}
 .user-avatar-circle{width:34px;height:34px;border-radius:50%;background:#1e293b;border:1px solid rgba(255,255,255,0.2);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
 .wallet-pill-box{background:#f59e0b;color:#0f172a;border-radius:10px;padding:5px 11px;display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,0.25)}
 .wallet-divider{width:1px;height:14px;background:rgba(15,23,42,0.3)}
 
-/* Top Toast Alert ("Insufficient balance and coins" / "ይህ ካርቴላ ተይዟል") */
 .top-alert-banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:calc(100% - 28px);max-width:440px;background:#dc2626;color:#ffffff;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;z-index:150;box-shadow:0 6px 18px rgba(0,0,0,0.45)}
 .top-alert-close{background:transparent;border:0;color:#fff;font-size:15px;font-weight:900;cursor:pointer;padding:0 4px}
 
-/* Screen 1: Please Choose Your Stake */
 .stake-screen{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;padding-top:18px;gap:14px;min-height:0;overflow-y:auto}
 .stake-screen-title{font-size:19px;font-weight:900;color:#ffffff;margin:0;text-align:center}
 
@@ -44,8 +41,8 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 
 .jackpot-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .jackpot-label{font-size:11px;font-weight:800;color:#facc15;white-space:nowrap}
-.jackpot-bar-track{flex:1;height:5px;background:rgba(0,0,0,0.35);border-radius:999px;overflow:hidden}
-.jackpot-bar-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:999px;transition:width 0.3s}
+.jackpot-bar-track{flex:1;height:6px;background:rgba(0,0,0,0.38);border-radius:999px;overflow:hidden}
+.jackpot-bar-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:999px;transition:width 0.25s linear}
 
 .stake-card-main-row{display:flex;align-items:center;justify-content:space-between;min-height:34px}
 .stake-num-big{font-size:21px;font-weight:900;color:#ffffff}
@@ -57,7 +54,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .watch-live-cta{width:100%;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#ffffff;border:0;border-radius:13px;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(234,88,12,0.35)}
 .watch-live-cta:active{transform:scale(0.99)}
 
-/* Screen 2: Card Selection Grid (1-600) */
 .card-pick-screen{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px}
 .pick-top-4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex-shrink:0}
 .stat-box-4{background:#0b4242;border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:4px 3px;text-align:center}
@@ -75,7 +71,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 
 .lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:2px;overflow-y:auto;max-height:195px;padding-right:2px;-webkit-overflow-scrolling:touch}
 
-/* Screen 3 & 4: Active Game & Watch Live Board */
 .live-top-strip{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .live-5-stats{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 .stat-box-5{background:#0b4242;border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:4px 2px;text-align:center}
@@ -133,7 +128,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 }
 .winning-ball-blink{animation:winningBallOnlyBlink 0.7s infinite!important}
 
-/* Winner Modal ("BINGO!" + "Play Again") */
 .md{position:fixed;inset:0;background:rgba(2,20,20,0.86);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
 .md>div{background:#083838;border-radius:18px;padding:18px 16px;max-width:350px;width:100%;text-align:center;border:1px solid rgba(255,255,255,0.15);box-shadow:0 10px 30px rgba(0,0,0,0.5)}
 .win-title-bingo{font-size:24px;font-weight:900;color:#f59e0b;margin:0 0 10px;letter-spacing:0.8px}
@@ -147,7 +141,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .win-big-cell{font-size:12.5px;text-align:center;padding:7px 0;border-radius:5px;font-weight:900}
 .play-again-btn{width:100%;margin-top:8px;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#ffffff;border:0;border-radius:11px;padding:11px 14px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit}
 
-/* Admin Modal */
 .input-field{width:100%;padding:8px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);background:#042626;color:var(--ink);margin-bottom:8px;box-sizing:border-box;font-size:12.5px;font-family:inherit}
 .admin-req-box{background:#0b4545;padding:9px;border-radius:9px;margin-bottom:7px;text-align:left;font-size:11px;border:1px solid rgba(255,255,255,0.1)}
 .tab-btn{flex:1;padding:6px 4px;border:0;border-radius:7px;font-weight:800;font-size:10.5px;cursor:pointer;font-family:inherit;background:#042626;color:var(--mute)}
@@ -159,7 +152,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   <button type="button" class="top-alert-close" onclick="hideTopAlert()">✕</button>
 </div>
 
-<!-- Top User Bar (Shown on Stake Screen & Card Selection Screen) -->
 <div class="brand-top-bar" id="brand-top-bar">
   <div class="user-avatar-circle" id="user-avatar-letter">U</div>
   <div class="wallet-pill-box">
@@ -169,7 +161,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   </div>
 </div>
 
-<!-- SCREEN 1: Please Choose Your Stake -->
 <section id="stake-screen" class="stake-screen">
   <h2 class="stake-screen-title">Please Choose Your Stake</h2>
 
@@ -177,7 +168,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
     <div class="jackpot-row">
       <span class="jackpot-label" id="jackpot-text">Bonus: 0 / 1000 ETB</span>
       <div class="jackpot-bar-track">
-        <div class="jackpot-bar-fill" id="jackpot-bar-fill" style="width:0%"></div>
+        <div class="jackpot-bar-fill" id="jackpot-bar-fill" style="width:100%"></div>
       </div>
     </div>
     <div class="stake-card-main-row">
@@ -193,7 +184,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   </button>
 </section>
 
-<!-- SCREEN 2: Card Number Selection (1 - 600) -->
 <section id="card-pick-screen" class="card-pick-screen" hidden>
   <div class="pick-top-4">
     <div class="stat-box-4">
@@ -224,7 +214,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto" hidden></div>
 </section>
 
-<!-- SCREEN 3 & 4: Active Game & Watch Live Screen -->
 <section id="live-game-screen" style="flex:1 1 auto;display:none;flex-direction:column;min-height:0;overflow:hidden;gap:6px" hidden>
   <div class="live-top-strip">
     <div class="live-5-stats">
@@ -255,7 +244,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   <div id="active-game-area" style="flex:1 1 auto;min-height:0;overflow:hidden;display:flex"></div>
 </section>
 
-<!-- Winner Modal ("BINGO!" + "Play Again") -->
 <div id="winner-modal" class="md" hidden>
   <div>
     <div class="win-title-bingo">BINGO!</div>
@@ -264,7 +252,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   </div>
 </div>
 
-<!-- Admin Modal -->
 <div id="admin-modal" class="md" hidden>
   <div style="max-width:360px">
     <h3 style="margin:0 0 8px">የአስተዳዳሪ መቆጣጠሪያ</h3>
@@ -303,7 +290,6 @@ let countdownInterval = null;
 let roundEndResetTimer = null;
 let alertBannerTimer = null;
 
-// Screen state: 'stake' | 'pick' | 'live'
 let currentScreen = 'stake';
 let isWatchLiveMode = false;
 
@@ -417,6 +403,21 @@ function formatMMSS(sec) {
   const mins = Math.floor(s / 60);
   const rem = s % 60;
   return `${mins}:${rem < 10 ? '0' + rem : rem}`;
+}
+
+function updateCountdownBarWidth() {
+  const fill = $('#jackpot-bar-fill');
+  if (!fill) return;
+  if (isGameRunning) {
+    fill.style.width = '0%';
+    return;
+  }
+  if (!isCountingDown) {
+    fill.style.width = '100%';
+    return;
+  }
+  const pct = Math.max(0, Math.min(100, (timeLeft / 30) * 100));
+  fill.style.width = pct.toFixed(1) + '%';
 }
 
 function loadLocalTxRequests() {
@@ -846,7 +847,6 @@ window.addEventListener('touchstart', () => {
 window.addEventListener('touchend', () => { clearTimeout(pressTimer); });
 window.addEventListener('click', () => { if (canHearGameAudio()) ensureAudioContext(); }, { passive: true });
 
-/* Navigation Actions between Stake Screen, Pick Screen, and Watch Live */
 function onStakeCardClick() {
   ensureAudioContext();
   if (isGameRunning) {
@@ -931,18 +931,11 @@ async function preloadRoomStateFirst() {
 
       const hasAnyCards = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
       if (g && g.status === 'playing' && g.roundStart) {
-        isGameRunning = true;
         currentGameCode = g.gameCode || generateGameCode();
         serverPoolOrder = Array.isArray(g.pool) && g.pool.length === 75 ? g.pool.slice() : buildShuffledPool();
         roundStartTimestamp = Number(g.roundStart) || Date.now();
+        startBallTickerLoop(false);
         syncDrawnBallsFromServerClock(false);
-        if (selectedCards.length > 0) {
-          currentScreen = 'live';
-          isWatchLiveMode = false;
-        } else {
-          currentScreen = 'stake';
-          isWatchLiveMode = false;
-        }
       } else if (g && g.status === 'countdown' && g.countdownEnd && hasAnyCards) {
         const rawEnd = Number(g.countdownEnd);
         localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
@@ -1508,12 +1501,14 @@ function handleCountdownTick(rem) {
     timeLeft = 30;
     $('#st-timer').textContent = '30s';
     $('#stake-card-timer').textContent = '0:30';
+    updateCountdownBarWidth();
     return;
   }
   if (rem <= 1) {
     timeLeft = 1;
     $('#st-timer').textContent = '1s';
     $('#stake-card-timer').textContent = '0:01';
+    updateCountdownBarWidth();
     if (lastCountdownTickSec !== 1 && selectedCards.length > 0) {
       lastCountdownTickSec = 1;
       playCountdownTickTone();
@@ -1523,6 +1518,7 @@ function handleCountdownTick(rem) {
   timeLeft = rem;
   $('#st-timer').textContent = rem + 's';
   $('#stake-card-timer').textContent = formatMMSS(rem);
+  updateCountdownBarWidth();
   if (rem >= 2 && rem <= 5 && selectedCards.length > 0) {
     if (lastCountdownTickSec !== rem) {
       lastCountdownTickSec = rem;
@@ -1539,6 +1535,7 @@ function startCountdown() {
     timeLeft = 30;
     $('#st-timer').textContent = '30s';
     $('#stake-card-timer').textContent = '0:30';
+    updateCountdownBarWidth();
     return;
   }
   isCountingDown = true;
@@ -1560,6 +1557,7 @@ function startCountdown() {
       timeLeft = 30;
       $('#st-timer').textContent = '30s';
       $('#stake-card-timer').textContent = '0:30';
+      updateCountdownBarWidth();
       return;
     }
     const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
@@ -1569,8 +1567,10 @@ function startCountdown() {
       isCountingDown = false;
       lastCountdownTickSec = null;
       localCountdownDeadline = null;
+      timeLeft = 0;
       $('#st-timer').textContent = '0s';
       $('#stake-card-timer').textContent = '0:00';
+      updateCountdownBarWidth();
       if (selectedCards.length > 0) {
         beginAutoGame();
       } else {
@@ -1584,16 +1584,13 @@ function startCountdown() {
 
 function enterRoundAsUnselectedSpectator() {
   if (isGameRunning) return;
-  isGameRunning = true;
   if (!currentGameCode) currentGameCode = generateGameCode();
   if (!roundStartTimestamp) roundStartTimestamp = Date.now();
   if (!Array.isArray(serverPoolOrder) || serverPoolOrder.length !== 75) {
     serverPoolOrder = buildShuffledPool();
   }
-  currentScreen = 'stake';
-  isWatchLiveMode = false;
-  gameLayoutInitialized = false;
-  updateUI();
+  startBallTickerLoop(false);
+  syncDrawnBallsFromServerClock(false);
 }
 
 function getDerashAmount() {
@@ -1709,13 +1706,11 @@ function updateUI() {
   $('#top-bal-val').textContent = balance.toFixed(2);
   $('#top-pts-val').textContent = userPoints;
 
-  // Update Stake Screen
   $('#stake-card-amount').textContent = stakeAmount;
   $('#stake-card-derash').textContent = Math.round(derash);
   $('#stake-card-timer').textContent = isCountingDown ? formatMMSS(timeLeft) : '0:30';
-  const pct = Math.min(100, Math.round(((Number(bonusAmount) || 0) / 1000) * 100));
   $('#jackpot-text').textContent = bonusAmount > 0 ? `Bonus ${bonusAmount}+ / 1000 ETB` : `Bonus: 0 / 1000 ETB`;
-  $('#jackpot-bar-fill').style.width = pct + '%';
+  updateCountdownBarWidth();
 
   const stakeCardEl = $('#stake-select-card');
   const waitOverlay = $('#stake-please-wait');
@@ -1730,7 +1725,6 @@ function updateUI() {
     if (watchLiveBtn) watchLiveBtn.hidden = true;
   }
 
-  // Update Card Pick Screen
   $('#st-players').textContent = playerCount;
   $('#pick-stake-val').textContent = stakeAmount;
   $('#pick-derash-val').textContent = Math.round(derash);
@@ -1744,7 +1738,6 @@ function updateUI() {
     }
   }
 
-  // Update Live / Watch Live Screen
   if (currentScreen === 'live') {
     $('#lv-game-code').textContent = currentGameCode || '–';
     $('#lv-derash').textContent = derash.toFixed(2);
@@ -1984,7 +1977,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
   if (!isGameRunning || pendingWinData || !roundStartTimestamp) return;
   const stepMs = (callIntervalSec || 6) * 1000;
   const elapsedMs = Math.max(0, Date.now() - roundStartTimestamp);
-  const currentStepIdx = Math.floor(elapsedMs / stepMs) - 1;
+  const currentStepIdx = Math.floor(elapsedMs / stepMs);
 
   if (currentStepIdx < 0) return;
 
@@ -2069,7 +2062,8 @@ async function beginAutoGame() {
 
   roundStartTimestamp = nowTs;
   serverPoolOrder = sharedPool;
-  startBallTickerLoop();
+  startBallTickerLoop(true);
+  syncDrawnBallsFromServerClock(true);
 }
 
 function startSynchronizedRoundFromServer(gameState) {
@@ -2093,11 +2087,11 @@ function startSynchronizedRoundFromServer(gameState) {
   if ([4, 5, 6, 7, 8].includes(Number(gameState.callIntervalSec))) {
     callIntervalSec = Number(gameState.callIntervalSec);
   }
-  startBallTickerLoop();
+  startBallTickerLoop(false);
   syncDrawnBallsFromServerClock(false);
 }
 
-function startBallTickerLoop() {
+function startBallTickerLoop(shouldAnnounceImmediately) {
   clearInterval(countdownInterval);
   countdownInterval = null;
   isGameRunning = true;
@@ -2129,6 +2123,10 @@ function startBallTickerLoop() {
     if (!isGameRunning || pendingWinData) return;
     syncDrawnBallsFromServerClock(true);
   }, 250);
+
+  if (shouldAnnounceImmediately) {
+    syncDrawnBallsFromServerClock(true);
+  }
 }
 
 function displaySharedWinnerModal(winInfo) {
@@ -2316,6 +2314,7 @@ function startMultiplayerSync() {
       timeLeft = 30;
       $('#st-timer').textContent = '30s';
       $('#stake-card-timer').textContent = '0:30';
+      updateCountdownBarWidth();
     }
 
     if (g && g.status === 'finished' && !pendingWinData) {
@@ -2542,6 +2541,7 @@ function resetGame() {
   timeLeft = 30;
   $('#st-timer').textContent = '30s';
   $('#stake-card-timer').textContent = '0:30';
+  updateCountdownBarWidth();
   renderCardNumberGrid();
   updateUI();
 }
