@@ -63,12 +63,19 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .back-to-stake-btn{background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid #7dd3fc;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(2,132,199,0.4)}
 .bonus-pill{background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #bae6fd;color:#ffffff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(37,99,235,0.4)}
 
-.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;overflow-y:scroll;overflow-anchor:none;padding:4px;align-content:start;-webkit-overflow-scrolling:touch;will-change:scroll-position;transform:translateZ(0)}
-.n{width:100%;aspect-ratio:1;min-height:36px;border-radius:50%;border:1.5px solid rgba(94,234,212,0.32);font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(145deg,#116868,#0a4545);color:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.25)}
-.m{background:linear-gradient(135deg,#fb923c,#ea580c)!important;color:#ffffff!important;border-color:#fed7aa!important;box-shadow:0 0 10px rgba(234,88,12,0.65)!important}
-.taken-other{background:linear-gradient(135deg,#ef4444,#991b1b)!important;color:#ffffff!important;border-color:#fca5a5!important}
+.min-players-hint{font-size:11px;font-weight:800;color:#fef08a;text-align:center;background:rgba(2,28,32,0.55);border:1px solid rgba(250,204,21,0.35);border-radius:8px;padding:3px 8px;flex-shrink:0}
 
-.lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:2px;overflow-y:auto;overflow-anchor:none;max-height:195px;padding-right:2px;-webkit-overflow-scrolling:touch}
+/* ቀጫጫ፣ ትንሽ ሳብ ያለ እና ማራኪ የካርቴላ መምረጫ ቁጥሮች */
+.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow-y:auto;overflow-anchor:none;padding:5px 6px;align-content:start;-webkit-overflow-scrolling:touch;contain:layout style;will-change:scroll-position}
+.n{width:100%;aspect-ratio:1.28;min-height:31px;border-radius:10px;border:1px solid rgba(153,246,228,0.34);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:-0.2px;cursor:pointer;background:linear-gradient(160deg,#0f6b6b 0%,#084242 100%);color:#f8fafc;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,0.25);transition:transform 0.1s ease,border-color 0.12s ease;transform:translateZ(0);backface-visibility:hidden}
+.n:active{transform:scale(0.95) translateZ(0)}
+.m{background:linear-gradient(135deg,#f59e0b 0%,#ea580c 100%)!important;color:#ffffff!important;border-color:#fde68a!important;font-weight:800!important;box-shadow:0 0 9px rgba(234,88,12,0.65)!important}
+.taken-other{background:linear-gradient(135deg,#dc2626 0%,#7f1d1d 100%)!important;color:#fecaca!important;border-color:#fca5a5!important}
+
+.lobby-selected-wrap{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow-y:auto;overflow-anchor:none;max-height:175px;padding-right:2px;-webkit-overflow-scrolling:touch}
+.lobby-leave-row{display:flex;justify-content:center;padding-top:2px}
+.lobby-leave-btn{background:linear-gradient(135deg,#ff4d4d,#dc2626);color:#ffffff;border:1.5px solid #fca5a5;border-radius:10px;padding:7px 22px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(220,38,38,0.45)}
 
 .live-top-strip{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .live-5-stats{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
@@ -214,8 +221,10 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
     <span class="bonus-pill" id="pick-bonus-pill" hidden>Bonus 1000+</span>
   </div>
 
+  <div class="min-players-hint" id="min-players-hint">ጨዋታው ለመጀመር ቢያንስ 2 ተጫዋቾች ያስፈልጋሉ</div>
+
   <div id="grid" class="grid"></div>
-  <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto" hidden></div>
+  <div id="selected-cards-preview-container" class="lobby-selected-wrap" hidden></div>
 </section>
 
 <section id="live-game-screen" style="flex:1 1 auto;display:none;flex-direction:column;min-height:0;overflow:hidden;gap:6px" hidden>
@@ -279,6 +288,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 <script>
 const ADMIN_TELEGRAM_IDS = ["9185291088"];
 const FIREBASE_DB_URL = "https://sodo-bingo-default-rtdb.firebaseio.com";
+const MIN_PLAYERS_TO_START = 2;
 
 const $=q=>document.querySelector(q),NC=600,MAX=4,POINT_COST_PER_CARD=10;
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
@@ -424,7 +434,7 @@ function updateCountdownBarWidth() {
     fill.style.width = '0%';
     return;
   }
-  if (!isCountingDown) {
+  if (!isCountingDown || !hasEnoughPlayersForGame()) {
     fill.style.width = '100%';
     return;
   }
@@ -546,7 +556,6 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
-// ካርቴላ ለመረጠ ተጫዋች ብቻ ነው የጨዋታ ድምፅ የሚሰማው፤ ካርቴላ ላልመረጡት ድምፅ አይጠራም።
 function canHearGameAudio() {
   return soundEnabled && isGameRunning && currentScreen === 'live' && selectedCards.length > 0 && !isWatchLiveMode;
 }
@@ -616,7 +625,7 @@ function toggleAutoMark() {
 }
 
 function playCountdownTickTone() {
-  if (!soundEnabled || isGameRunning || selectedCards.length === 0) return;
+  if (!soundEnabled || isGameRunning || selectedCards.length === 0 || !hasEnoughPlayersForGame()) return;
   const ctx = ensureAudioContext();
   if (!ctx) return;
   try {
@@ -899,7 +908,6 @@ function openWatchLivePage() {
   updateUI();
 }
 
-// ካርቴላ የመረጠ ተጫዋች ከታች ባለው Leave ቁልፍ ሲወጣ ወይም Spectator ሲወጣ
 async function leaveGameRound() {
   const cardsToRelease = selectedCards.length > 0 ? selectedCards.slice() : stashedRoundCards.slice();
   selectedCards = [];
@@ -981,14 +989,14 @@ async function preloadRoomStateFirst() {
       if (g && Number(g.pointsPerCard) >= 1) pointsPerCard = parseInt(g.pointsPerCard, 10);
       if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
 
-      const hasAnyCards = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-      if (g && g.status === 'playing' && g.roundStart) {
+      const enoughPlayers = hasEnoughPlayersForGame();
+      if (g && g.status === 'playing' && g.roundStart && enoughPlayers) {
         currentGameCode = g.gameCode || generateGameCode();
         serverPoolOrder = Array.isArray(g.pool) && g.pool.length === 75 ? g.pool.slice() : buildShuffledPool();
         roundStartTimestamp = Number(g.roundStart) || Date.now();
         startBallTickerLoop(false);
         syncDrawnBallsFromServerClock(false);
-      } else if (g && g.status === 'countdown' && g.countdownEnd && hasAnyCards) {
+      } else if (g && g.status === 'countdown' && g.countdownEnd && enoughPlayers) {
         const rawEnd = Number(g.countdownEnd);
         localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
         if (selectedCards.length > 0 && hasSufficientFundsForPick()) currentScreen = 'pick';
@@ -1464,8 +1472,8 @@ $('#grid').onclick = async e => {
       }
     }
 
-    const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-    if (!hasAnySelectedInRoom) {
+    const enoughPlayers = hasEnoughPlayersForGame();
+    if (!enoughPlayers) {
       clearInterval(countdownInterval);
       countdownInterval = null;
       isCountingDown = false;
@@ -1549,8 +1557,7 @@ function buildShuffledPool() {
 
 function handleCountdownTick(rem) {
   if (isGameRunning) return;
-  const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-  if (!hasAnySelectedInRoom) {
+  if (!hasEnoughPlayersForGame()) {
     timeLeft = 30;
     $('#st-timer').textContent = '30s';
     $('#stake-card-timer').textContent = '0:30';
@@ -1581,8 +1588,9 @@ function handleCountdownTick(rem) {
 }
 
 function startCountdown() {
-  const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-  if (isGameRunning || !hasAnySelectedInRoom) {
+  if (isGameRunning || !hasEnoughPlayersForGame()) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
     isCountingDown = false;
     localCountdownDeadline = null;
     timeLeft = 30;
@@ -1600,8 +1608,7 @@ function startCountdown() {
 
   clearInterval(countdownInterval);
   countdownInterval = setInterval(() => {
-    const stillHasCards = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
-    if (isGameRunning || !stillHasCards) {
+    if (isGameRunning || !hasEnoughPlayersForGame()) {
       clearInterval(countdownInterval);
       countdownInterval = null;
       isCountingDown = false;
@@ -1635,9 +1642,8 @@ function startCountdown() {
   }, 250);
 }
 
-// 30s ሲያልቅ ካርቴላ ያልመረጡትም ጨዋታውን ለመከታተል እንዲችሉ ጨዋታውን ይጀምራል (ድምፅ ግን አይጠራም)
 function enterRoundAsUnselectedSpectator() {
-  if (isGameRunning) return;
+  if (isGameRunning || !hasEnoughPlayersForGame()) return;
   if (!currentGameCode) currentGameCode = generateGameCode();
   if (!roundStartTimestamp) roundStartTimestamp = Date.now();
   if (!Array.isArray(serverPoolOrder) || serverPoolOrder.length !== 75) {
@@ -1683,6 +1689,10 @@ function getActivePlayersCount() {
   return uniquePlayers.size;
 }
 
+function hasEnoughPlayersForGame() {
+  return getActivePlayersCount() >= MIN_PLAYERS_TO_START;
+}
+
 function canSeeLiveOrGameWinner() {
   return isGameRunning && currentScreen === 'live';
 }
@@ -1700,7 +1710,6 @@ function toggleManualCell(cardId, val) {
   if (!isGameRunning || isWatchLiveMode || selectedCards.length === 0 || val === "FREE") return;
   if (lockedCards[cardId]) return;
   if (autoMarkEnabled) return;
-  // የተጠራ ቁጥር ብቻ ምልክት ይደረግበታል (Anti-cheat)
   if (!drawnBalls.includes(val)) return;
 
   const currentList = manualMarkedByCard[cardId] || [];
@@ -1770,7 +1779,7 @@ function updateUI() {
 
   $('#stake-card-amount').textContent = stakeAmount;
   $('#stake-card-derash').textContent = Math.round(derash);
-  $('#stake-card-timer').textContent = isCountingDown ? formatMMSS(timeLeft) : '0:30';
+  $('#stake-card-timer').textContent = (isCountingDown && playerCount >= MIN_PLAYERS_TO_START) ? formatMMSS(timeLeft) : '0:30';
   $('#jackpot-text').textContent = bonusAmount > 0 ? `Bonus ${bonusAmount}+ / 1000 ETB` : `Bonus: 0 / 1000 ETB`;
   updateCountdownBarWidth();
 
@@ -1797,6 +1806,19 @@ function updateUI() {
       pickBonusPill.textContent = `Bonus ${bonusAmount}+`;
     } else {
       pickBonusPill.hidden = true;
+    }
+  }
+
+  const minHint = $('#min-players-hint');
+  if (minHint) {
+    if (playerCount >= MIN_PLAYERS_TO_START) {
+      minHint.textContent = `${playerCount} ተጫዋቾች ተዘጋጅተዋል — ጨዋታው ሊጀምር ነው`;
+      minHint.style.color = '#86efac';
+      minHint.style.borderColor = 'rgba(134,239,172,0.4)';
+    } else {
+      minHint.textContent = `ጨዋታው ለመጀመር ቢያንስ 2 ተጫዋቾች ያስፈልጋሉ (አሁን: ${playerCount}/2)`;
+      minHint.style.color = '#fef08a';
+      minHint.style.borderColor = 'rgba(250,204,21,0.35)';
     }
   }
 
@@ -1851,7 +1873,12 @@ function renderLobbyPreview() {
     `;
   }).join('');
 
-  container.innerHTML = '<div class="lobby-cards-2x2">' + cardsHtml + '</div>';
+  container.innerHTML = `
+    <div class="lobby-cards-2x2">${cardsHtml}</div>
+    <div class="lobby-leave-row">
+      <button type="button" class="lobby-leave-btn" onclick="leaveGameRound()">Leave</button>
+    </div>
+  `;
 }
 
 function buildBoardMarkup(isPlayerWithCards) {
@@ -2099,7 +2126,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
 }
 
 async function beginAutoGame() {
-  if(selectedCards.length === 0 || isGameRunning) return;
+  if(selectedCards.length === 0 || isGameRunning || !hasEnoughPlayersForGame()) return;
   ensureAudioContext();
   if (!currentGameCode) currentGameCode = generateGameCode();
   const nowTs = Date.now();
@@ -2135,7 +2162,7 @@ async function beginAutoGame() {
 }
 
 function startSynchronizedRoundFromServer(gameState) {
-  if (isGameRunning) return;
+  if (isGameRunning || !hasEnoughPlayersForGame()) return;
   currentGameCode = gameState.gameCode || generateGameCode();
   serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool.slice() : buildShuffledPool();
   roundStartTimestamp = Number(gameState.roundStart) || Date.now();
@@ -2270,7 +2297,7 @@ function startMultiplayerSync() {
 
     const roomData = await fbGet('/sodo_bingo_room');
     if (!roomData) {
-      if ((selectedCards.length > 0 || Object.keys(allTakenCards).length > 0) && !isCountingDown && !isGameRunning) {
+      if (hasEnoughPlayersForGame() && !isCountingDown && !isGameRunning) {
         startCountdown();
       }
       return;
@@ -2345,9 +2372,9 @@ function startMultiplayerSync() {
       $('#winner-modal').hidden = true;
     }
 
-    const hasAnySelectedInRoom = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
+    const enoughPlayers = hasEnoughPlayersForGame();
 
-    if (!isGameRunning && g && g.status === 'playing' && g.roundStart) {
+    if (!isGameRunning && g && g.status === 'playing' && g.roundStart && enoughPlayers) {
       startSynchronizedRoundFromServer(g);
     } else if (isGameRunning && g && g.status === 'playing' && g.roundStart) {
       if (Array.isArray(g.pool) && g.pool.length === 75) {
@@ -2355,7 +2382,7 @@ function startMultiplayerSync() {
         roundStartTimestamp = Number(g.roundStart);
         syncDrawnBallsFromServerClock(true);
       }
-    } else if (!isGameRunning && hasAnySelectedInRoom) {
+    } else if (!isGameRunning && enoughPlayers) {
       const serverEnd = (g && g.countdownEnd) ? Number(g.countdownEnd) : 0;
       if (serverEnd > Date.now()) {
         if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverEnd) > 1500) {
@@ -2373,7 +2400,7 @@ function startMultiplayerSync() {
       } else {
         handleCountdownTick(Math.max(1, rawRem));
       }
-    } else if (!isGameRunning && !hasAnySelectedInRoom) {
+    } else if (!isGameRunning && !enoughPlayers) {
       clearInterval(countdownInterval);
       countdownInterval = null;
       isCountingDown = false;
