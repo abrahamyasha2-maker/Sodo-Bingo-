@@ -1,35 +1,47 @@
 <!DOCTYPE html>
 <html lang="am"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ሶዶ ቢንጎ - የጨዋታ ስርዓት</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0b132b;--card:#1c2541;--ink:#f8fafc;--mute:#94a3b8;--cell:rgba(51, 65, 85, 0.55);--hot:#f97316;--ok:#22c55e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100dvh;overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.2}
-main{max-width:480px;height:100dvh;margin:0 auto;padding:4px 5px;display:flex;flex-direction:column;box-sizing:border-box;gap:4px}
+:root{--bg:#0b132b;--card:#1c2541;--ink:#f8fafc;--mute:#94a3b8;--cell:rgba(51, 65, 85, 0.55);--hot:#f97316;--ok:#22c55e}
+html,body{height:100dvh;overflow:hidden;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.2}
+main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display:flex;flex-direction:column;box-sizing:border-box;gap:4px}
 [hidden]{display:none!important}
 
 .btn{background:var(--ok);color:#fff;border:0;padding:5px 9px;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit;font-size:11.5px}
 .btn-warn{background:#f59e0b;color:#000}
 .btn-danger{background:#ef4444;color:#fff}
 
-.top-3-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-shrink:0}
-.stat-box-3{background:#162038;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:5px 4px;text-align:center}
-.stat-box-3 .lbl{font-size:10.5px;color:#cbd5e1;font-weight:700;margin-bottom:1px}
-.stat-box-3 .val{font-size:15px;font-weight:800;line-height:1.15}
+/* ከላይ ግጥም ብሎ የሚጀምር 4 ሳጥን (ተጫዋቾች | ሊጀመር ነው | ቀሪ ሒሳብ | Point) */
+.top-4-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex-shrink:0}
+.stat-box-4{background:#162038;border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:4px 3px;text-align:center}
+.stat-box-4 .lbl{font-size:10px;color:#cbd5e1;font-weight:700;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-box-4 .val{font-size:13.5px;font-weight:800;line-height:1.15;white-space:nowrap}
 
 .live-5-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex-shrink:0}
 .stat-box-5{background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:4px 2px;text-align:center}
 .stat-box-5 .lbl{font-size:10px;color:#cbd5e1;font-weight:700;margin-bottom:1px}
 .stat-box-5 .val{font-size:12px;font-weight:800;color:#ffffff;line-height:1.15}
 
+/* አጭር የመደብ መስመር + ለብቻው የሚታይ ቦነስ + ደራሽ */
 .stake-bar-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0}
-.stake-stepper{flex-grow:1;background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:3px 10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;min-height:24px}
-.stake-right-group{display:flex;align-items:center;gap:8px}
-.bonus-badge-txt{color:#38bdf8;font-size:11px;font-weight:800}
+.stake-compact-box{background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:3px 9px;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;min-height:22px}
 .stake-val{color:#f8fafc;font-size:12px;font-weight:800}
+
+.bonus-standalone-badge{background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;line-height:1.15;display:inline-flex;align-items:center}
+
+@keyframes slowBonusBlink{
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.97); }
+}
+.bonus-slow-blink{
+  animation: slowBonusBlink 1.8s ease-in-out infinite;
+}
+
+.derash-pill-box{background:#162038;border:1px solid rgba(250,204,21,0.35);border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;color:#facc15;display:inline-flex;align-items:center;gap:4px;margin-left:auto}
 
 .view-live-gate{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border-radius:14px;padding:24px 16px;text-align:center;border:1px solid rgba(255,255,255,0.1);gap:18px}
 .wait-round-big-msg{font-size:20px;font-weight:900;color:#f8fafc;line-height:1.45;max-width:320px}
@@ -114,7 +126,7 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:4px 5px;display:flex;fl
 .lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px;overflow-y:auto;max-height:210px;padding-right:2px;-webkit-overflow-scrolling:touch}
 
 #number-selection-container{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;overflow-y:auto;padding:6px 4px;align-content:start;-webkit-overflow-scrolling:touch}
+.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;overflow-y:auto;padding:4px;align-content:start;-webkit-overflow-scrolling:touch}
 .n{width:100%;aspect-ratio:1;min-height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.05);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;background:#242f49;color:#8a99b5;opacity:0.78;display:flex;align-items:center;justify-content:center}
 .m{background:var(--ok)!important;color:#fff!important;opacity:1!important;border-color:#86efac!important}
 .taken-other{background:#7f1d1d!important;color:#fca5a5!important;opacity:0.85!important;border-color:#ef4444!important}
@@ -126,24 +138,27 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:4px 5px;display:flex;fl
 .win-big-cell{font-size:13px;text-align:center;padding:8px 0;border-radius:4px;font-weight:800}
 
 .input-field{width:100%;padding:8px;border-radius:6px;border:1px solid var(--cell);background:var(--bg);color:var(--ink);margin-bottom:8px;box-sizing:border-box;font-size:13px;font-family:inherit}
-textarea.input-field{resize:none;height:50px}
 .admin-req-box{background:#334155;padding:7px;border-radius:8px;margin-bottom:6px;text-align:left;font-size:11px}
 .tab-btn{flex:1;padding:5px;border:0;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;background:#0b132b;color:var(--mute)}
 .tab-btn.active{background:var(--hot);color:#fff}
 </style></head><body><main>
 
-<div class="top-3-stats" id="pregame-stats">
-  <div class="stat-box-3">
+<div class="top-4-stats" id="pregame-stats">
+  <div class="stat-box-4">
     <div class="lbl">ተጫዋቾች</div>
     <div class="val" id="st-players" style="color:#22c55e">0</div>
   </div>
-  <div class="stat-box-3">
+  <div class="stat-box-4">
     <div class="lbl">ሊጀመር ነው</div>
     <div class="val" id="st-timer" style="color:#ef4444">30s</div>
   </div>
-  <div class="stat-box-3">
+  <div class="stat-box-4">
     <div class="lbl">ቀሪ ሒሳብ</div>
     <div class="val" id="u-bal" style="color:#eab308">0.00</div>
+  </div>
+  <div class="stat-box-4">
+    <div class="lbl">Point</div>
+    <div class="val" id="u-points" style="color:#38bdf8">0</div>
   </div>
 </div>
 
@@ -158,7 +173,7 @@ textarea.input-field{resize:none;height:50px}
   </div>
   <div class="stat-box-5">
     <div class="lbl">Bonus</div>
-    <div class="val" id="lv-bonus" style="color:#38bdf8">1000</div>
+    <div class="val" id="lv-bonus" style="color:#38bdf8">0</div>
   </div>
   <div class="stat-box-5">
     <div class="lbl">Player</div>
@@ -171,12 +186,16 @@ textarea.input-field{resize:none;height:50px}
 </div>
 
 <div class="stake-bar-row" id="stake-bar-row">
-  <div class="stake-stepper">
+  <div class="stake-compact-box">
     <span>መደብ</span>
-    <div class="stake-right-group">
-      <span class="bonus-badge-txt" id="lobby-bonus-badge">1000+</span>
-      <span class="stake-val" id="stake-display">10</span>
-    </div>
+    <span class="stake-val" id="stake-display">10</span>
+  </div>
+
+  <div class="bonus-standalone-badge bonus-slow-blink" id="lobby-bonus-badge" hidden>1000+</div>
+
+  <div class="derash-pill-box" id="lobby-derash-box" hidden>
+    <span>ደራሽ:</span>
+    <span id="lobby-derash-val">0.00</span>
   </div>
 </div>
 
@@ -187,9 +206,9 @@ textarea.input-field{resize:none;height:50px}
   </div>
 
   <div id="number-selection-container">
-    <p style="font-size:12px;color:#cbd5e1;font-weight:700;margin:2px 0 4px;text-align:center;flex-shrink:0">የካርቴላ ቁጥር ይምረጡ</p>
+    <p style="font-size:12px;color:#cbd5e1;font-weight:700;margin:2px 0 3px;text-align:center;flex-shrink:0">የካርቴላ ቁጥር ይምረጡ</p>
     <div id="grid" class="grid"></div>
-    <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto;margin-top:6px" hidden></div>
+    <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto;margin-top:4px" hidden></div>
   </div>
 
   <div id="active-game-area" style="flex:1 1 auto;min-height:0;overflow:hidden;height:100%"></div>
@@ -213,46 +232,11 @@ textarea.input-field{resize:none;height:50px}
   <div style="max-width:350px">
     <h3 style="margin:0 0 8px">የአስተዳዳሪ መቆጣጠሪያ</h3>
     <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">
-      <button class="tab-btn active" id="tab-dep" onclick="switchAdminTab('dep')">Deposit</button>
-      <button class="tab-btn" id="tab-wd" onclick="switchAdminTab('wd')">Withdraw</button>
-      <button class="tab-btn" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Speed</button>
+      <button class="tab-btn active" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Speed</button>
       <button class="tab-btn" id="tab-winners" onclick="switchAdminTab('winners')">Winners</button>
     </div>
     <div id="admin-req-list" style="max-height:220px;overflow-y:auto;margin-bottom:10px"></div>
     <button class="btn btn-danger" onclick="$('#admin-modal').hidden=true" style="width:100%">ዝጋ</button>
-  </div>
-</div>
-
-<div id="dep-modal-1" class="md" hidden>
-  <div>
-    <h3 style="margin:0 0 8px">ገንዘብ ማስገቢያ (Deposit)</h3>
-    <input type="number" id="dep-amt" class="input-field" placeholder="የብር መጠን (ምሳሌ: 100)">
-    <button class="btn" onclick="proceedToAccount()" style="width:100%">ቀጥል</button>
-    <button class="btn btn-danger" onclick="$('#dep-modal-1').hidden=true" style="width:100%;margin-top:6px">ተው</button>
-  </div>
-</div>
-
-<div id="dep-modal-2" class="md" hidden>
-  <div>
-    <h3 style="margin:0 0 8px">ወደ ሚከተለው ያስተላልፉ</h3>
-    <p style="background:rgba(255,255,255,0.05);padding:8px;border-radius:6px;font-size:12px;color:#f97316;text-align:left">
-      📱 <b>ቴሌብር:</b> 0969873938<br>🏦 <b>CBE:</b> 1000791825796
-    </p>
-    <p id="target-amt-text" style="font-size:12px;font-weight:700;margin:6px 0;color:#22c55e"></p>
-    <textarea id="dep-sms" class="input-field" placeholder="የ SMS መረጃ እዚህ ያስገቡ..."></textarea>
-    <button class="btn" onclick="submitDeposit()" style="width:100%">አረጋግጥና ላክ</button>
-    <button class="btn btn-danger" onclick="$('#dep-modal-2').hidden=true" style="width:100%;margin-top:6px">ተመለስ</button>
-  </div>
-</div>
-
-<div id="wd-modal" class="md" hidden>
-  <div>
-    <h3 style="margin:0 0 8px">ገንዘብ ማውጫ (Withdraw)</h3>
-    <input type="text" id="wd-fullname" class="input-field" placeholder="ሙሉ ስም (Full Name)">
-    <input type="text" id="wd-account" class="input-field" placeholder="አካውንት (CBE / ቴሌብር ቁጥር)">
-    <input type="number" id="wd-amt" class="input-field" placeholder="የብር መጠን">
-    <button class="btn btn-warn" onclick="submitWithdraw()" style="width:100%">ጥያቄ ላክ</button>
-    <button class="btn btn-danger" onclick="$('#wd-modal').hidden=true" style="width:100%;margin-top:6px">ተው</button>
   </div>
 </div>
 
@@ -265,17 +249,15 @@ textarea.input-field{resize:none;height:50px}
 const ADMIN_TELEGRAM_IDS = ["9185291088"];
 const FIREBASE_DB_URL = "https://sodo-bingo-default-rtdb.firebaseio.com";
 
-const $=q=>document.querySelector(q),NC=600,MAX=4,STK=10;
+const $=q=>document.querySelector(q),NC=600,MAX=4,STK=10,POINTS_PER_CARD=2,POINT_COST_PER_CARD=10;
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
-let uid="",tgName="",tgUsername="",tgId="",balance=0,selectedCards=[];
+let uid="",tgName="",tgUsername="",tgId="",balance=0,userPoints=0,selectedCards=[];
+let cardPaymentSource={}; // { [cardId]: 'balance' | 'points' }
 let stashedRoundCards = [];
 let allTakenCards = {};
 let activePlayersMap = {};
-let pendingDeposits = [];
-let pendingWithdraws = [];
 let winnerHistory = [];
-let adminTab = 'dep';
-let currentDepositAmt = 0;
+let adminTab = 'bonus';
 let gameInterval = null;
 let countdownInterval = null;
 let roundEndResetTimer = null;
@@ -294,7 +276,7 @@ let winningIndicesPerCard = {};
 let winningBallNum = null;
 let gameLayoutInitialized = false;
 let currentGameCode = "";
-let bonusAmount = 1000;
+let bonusAmount = 0; // አድሚን ሲያስቀምጥ ብቻ ይታያል
 let callIntervalSec = 6;
 let audioCtx = null;
 let soundEnabled = true;
@@ -591,11 +573,13 @@ function initBotRegisteredPlayer() {
   const urlName = params.get('name') || params.get('first_name') || '';
   const urlId = params.get('tg_id') || params.get('user_id') || '';
   const urlBal = parseFloat(params.get('bal') || params.get('balance'));
+  const urlPts = parseInt(params.get('points') || params.get('pts'), 10);
 
   let tgUserObj = null;
   try {
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
+      if (window.Telegram.WebApp.expand) window.Telegram.WebApp.expand();
       tgUserObj = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
     }
   } catch (_) {}
@@ -604,6 +588,7 @@ function initBotRegisteredPlayer() {
   const savedName = localStorage.getItem('sodo_tg_name') || '';
   const savedId = localStorage.getItem('sodo_tg_id') || '';
   const savedBal = parseFloat(localStorage.getItem('sodo_user_bal'));
+  const savedPts = parseInt(localStorage.getItem('sodo_user_points'), 10);
 
   if (tgUserObj && (tgUserObj.id || tgUserObj.username || tgUserObj.first_name)) {
     tgName = [tgUserObj.first_name, tgUserObj.last_name].filter(Boolean).join(' ') || 'Telegram User';
@@ -633,12 +618,22 @@ function initBotRegisteredPlayer() {
     balance = 50.00;
   }
 
+  if (!isNaN(urlPts) && isFinite(urlPts) && urlPts >= 0) {
+    userPoints = urlPts;
+  } else if (!isNaN(savedPts) && isFinite(savedPts) && savedPts >= 0) {
+    userPoints = savedPts;
+  } else {
+    userPoints = 0;
+  }
+
   localStorage.setItem('sodo_tg_name', tgName);
   localStorage.setItem('sodo_tg_username', tgUsername);
   localStorage.setItem('sodo_tg_id', tgId);
   localStorage.setItem('sodo_user_bal', String(balance));
+  localStorage.setItem('sodo_user_points', String(userPoints));
 
   $('#u-bal').textContent = balance.toFixed(2);
+  $('#u-points').textContent = userPoints;
 }
 
 function bindGridScrollLock() {
@@ -728,7 +723,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadWinnerHistory();
   setInterval(checkAndReset12HourWinners, 60000);
   const savedBonus = parseFloat(localStorage.getItem('sodo_game_bonus'));
-  if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus >= 0) {
+  if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus > 0) {
     bonusAmount = Math.round(savedBonus * 100) / 100;
   }
   const savedSpeed = parseInt(localStorage.getItem('sodo_call_interval_sec'), 10);
@@ -761,9 +756,17 @@ function generateGameCode() {
 function updateBalance(newBal){
   let num = Number(newBal);
   if(isNaN(num) || !isFinite(num)) return;
-  balance = Math.round(num * 100) / 100;
+  balance = Math.max(0, Math.round(num * 100) / 100);
   localStorage.setItem('sodo_user_bal', String(balance));
   $('#u-bal').textContent = balance.toFixed(2);
+}
+
+function updatePoints(newPts){
+  let num = parseInt(newPts, 10);
+  if(isNaN(num) || !isFinite(num)) return;
+  userPoints = Math.max(0, num);
+  localStorage.setItem('sodo_user_points', String(userPoints));
+  $('#u-points').textContent = userPoints;
 }
 
 function openAdmin(){
@@ -782,58 +785,9 @@ function switchAdminTab(tab){
   if (!isCurrentUserAdmin()) return;
   checkAndReset12HourWinners();
   adminTab = tab;
-  $('#tab-dep').className = tab === 'dep' ? 'tab-btn active' : 'tab-btn';
-  $('#tab-wd').className = tab === 'wd' ? 'tab-btn active' : 'tab-btn';
   $('#tab-bonus').className = tab === 'bonus' ? 'tab-btn active' : 'tab-btn';
   $('#tab-winners').className = tab === 'winners' ? 'tab-btn active' : 'tab-btn';
   renderAdminRequests();
-}
-
-function openDeposit(){ $('#dep-modal-1').hidden = false; }
-function proceedToAccount(){
-  const amt = parseFloat($('#dep-amt').value);
-  if(isNaN(amt) || amt <= 0) return alert('ትክክለኛ የብር መጠን ያስገቡ');
-  currentDepositAmt = amt;
-  $('#target-amt-text').textContent = 'ሊያስገቡ ያሰቡት መጠን: ' + amt + ' ብር';
-  $('#dep-modal-1').hidden = true; $('#dep-modal-2').hidden = false;
-}
-function submitDeposit(){
-  const sms = $('#dep-sms').value.trim();
-  if(!sms) return alert('እባክዎ የ SMS መረጃ ያስገቡ');
-  pendingDeposits.push({ id: Date.now(), username: tgUsername, amount: currentDepositAmt, sms: sms });
-  $('#dep-modal-2').hidden = true; $('#dep-amt').value = ''; $('#dep-sms').value = '';
-  showNotify('ጥያቄው ተልኳል', 'የገንዘብ ማስገቢያ ጥያቄዎ ተልኳል። በአስተዳዳሪ ሲረጋገጥ ወደ ሂሳብዎ ይገባል።');
-}
-
-function openWithdraw(){
-  if(isGameRunning) return alert('ጨዋታ በሚካሄድበት ጊዜ ማውጣት አይቻልም');
-  $('#wd-modal').hidden = false;
-}
-function submitWithdraw(){
-  const fullName = $('#wd-fullname').value.trim();
-  const account = $('#wd-account').value.trim();
-  const amt = parseFloat($('#wd-amt').value);
-
-  if(!fullName) return alert('እባክዎ ሙሉ ስም ያስገቡ');
-  if(!account) return alert('እባክዎ የአካውንት ቁጥር ያስገቡ');
-  if(isNaN(amt) || amt <= 0) return alert('ትክክለኛ የብር መጠን ያስገቡ');
-  if(amt > balance) return alert('በቂ ቀሪ ሒሳብ የለዎትም!');
-
-  updateBalance(Number(balance) - amt);
-  pendingWithdraws.push({
-    id: Date.now(),
-    username: tgUsername,
-    fullName: fullName,
-    account: account,
-    amount: amt
-  });
-
-  $('#wd-modal').hidden = true;
-  $('#wd-fullname').value = '';
-  $('#wd-account').value = '';
-  $('#wd-amt').value = '';
-
-  showNotify('ጥያቄው ተልኳል', `${tgUsername} (${account}) — የ ${amt.toFixed(2)} ብር የማውጫ ጥያቄዎ ተልኳል።`);
 }
 
 function saveAdminBonusAndSpeed(){
@@ -855,42 +809,17 @@ function saveAdminBonusAndSpeed(){
   }
 
   updateUI();
-  showNotify('ተቀይሯል', `Bonus: ${bonusAmount}+ ብር | የጥሪ ፍጥነት: በየ ${callIntervalSec} ሰከንድ`);
+  showNotify('ተቀይሯል', `Bonus: ${bonusAmount > 0 ? bonusAmount + '+' : 'የለም'} | የጥሪ ፍጥነት: በየ ${callIntervalSec} ሰከንድ`);
 }
 
 function renderAdminRequests(){
   if (!isCurrentUserAdmin()) return;
   const list = $('#admin-req-list');
-  if(adminTab === 'dep') {
-    if(pendingDeposits.length === 0){
-      list.innerHTML = '<p style="font-size:11px;color:var(--mute)">የ Deposit ጥያቄ የለም</p>';
-      return;
-    }
-    list.innerHTML = pendingDeposits.map(d => `
-      <div class="admin-req-box">
-        <b>Telegram:</b> ${d.username} | <b>መጠን:</b> ${d.amount} ብር<br>
-        <b>SMS:</b> ${d.sms}<br>
-        <button class="btn" style="padding:3px 8px;font-size:10px;margin-top:5px" onclick="approveDeposit(${d.id})">አጽድቅ</button>
-      </div>
-    `).join('');
-  } else if(adminTab === 'wd') {
-    if(pendingWithdraws.length === 0){
-      list.innerHTML = '<p style="font-size:11px;color:var(--mute)">የ Withdraw ጥያቄ የለም</p>';
-      return;
-    }
-    list.innerHTML = pendingWithdraws.map(w => `
-      <div class="admin-req-box">
-        <b>Telegram:</b> ${w.username} (${w.fullName})<br>
-        <b>አካውንት:</b> ${w.account}<br>
-        <b>መጠን:</b> ${w.amount} ብር<br>
-        <button class="btn btn-warn" style="padding:3px 8px;font-size:10px;margin-top:5px" onclick="approveWithdraw(${w.id})">አስተላልፍ</button>
-      </div>
-    `).join('');
-  } else if(adminTab === 'bonus') {
+  if(adminTab === 'bonus') {
     list.innerHTML = `
       <div class="admin-req-box">
-        <b>የአሁኑ Bonus:</b> ${bonusAmount}+ ብር<br>
-        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="አዲስ የ Bonus መጠን">
+        <b>የአሁኑ Bonus:</b> ${bonusAmount > 0 ? bonusAmount + '+' : 'አልተቀመጠም'}<br>
+        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="የ Bonus መጠን (0 = ይደበቃል)">
         <b>የቁጥር ጥሪ ፍጥነት (ሰከንድ):</b><br>
         <select id="admin-speed-select" class="input-field" style="margin-top:6px;margin-bottom:8px">
           <option value="4" ${callIntervalSec===4?'selected':''}>4 ሰከንድ</option>
@@ -918,29 +847,6 @@ function renderAdminRequests(){
   }
 }
 
-function approveDeposit(id){
-  if (!isCurrentUserAdmin()) return;
-  const idx = pendingDeposits.findIndex(d => d.id === id);
-  if(idx > -1) {
-    const req = pendingDeposits[idx];
-    pendingDeposits.splice(idx, 1);
-    renderAdminRequests();
-    updateBalance(Number(balance) + Number(req.amount));
-    showNotify('ገንዘብ ገብቷል', `${req.amount} ብር ወደ ቀሪ ሒሳብዎ ገብቷል።`);
-  }
-}
-
-function approveWithdraw(id){
-  if (!isCurrentUserAdmin()) return;
-  const idx = pendingWithdraws.findIndex(w => w.id === id);
-  if(idx > -1) {
-    const req = pendingWithdraws[idx];
-    pendingWithdraws.splice(idx, 1);
-    renderAdminRequests();
-    showNotify('ገንዘቡ ተልኳል', `ለ ${req.username} (አካውንት: ${req.account}) የ ${req.amount} ብር ገንዘቡ ተልኳል።`);
-  }
-}
-
 $('#grid').onclick = async e => {
   ensureAudioContext();
   if(isGameRunning) return;
@@ -959,8 +865,16 @@ $('#grid').onclick = async e => {
   lastCardPickTs = Date.now();
 
   if (isMine) {
+    const payType = cardPaymentSource[no] || 'balance';
     selectedCards = selectedCards.filter(c => c !== no);
-    updateBalance(Number(balance) + STK);
+    delete cardPaymentSource[no];
+
+    if (payType === 'points') {
+      updatePoints(userPoints + POINT_COST_PER_CARD);
+    } else {
+      updateBalance(Number(balance) + STK);
+    }
+
     delete allTakenCards[String(no)];
     renderCardNumberGrid();
     updateUI();
@@ -969,11 +883,26 @@ $('#grid').onclick = async e => {
     if (selectedCards.length >= MAX) {
       return showNotify('ገደብ', 'እስከ 4 ካርቴላዎች ብቻ መምረጥ ይቻላል!', '#f59e0b');
     }
-    if (balance < STK) {
-      return showNotify('በቂ ሒሳብ የለም', `በቂ ቀሪ ሒሳብ የለዎትም! (መደብ ${STK} ብር ነው)`, '#ef4444');
+
+    // ቀሪ ሒሳብ (balance) በቂ ከሆነ በብር ይቀነሳል፤ ቀሪ ሒሳብ ካለቀ (< 10) በ Point ይጫወታል (10 Point = 1 ካርቴላ)
+    if (balance >= STK) {
+      updateBalance(Number(balance) - STK);
+      cardPaymentSource[no] = 'balance';
+    } else if (userPoints >= POINT_COST_PER_CARD) {
+      updatePoints(userPoints - POINT_COST_PER_CARD);
+      cardPaymentSource[no] = 'points';
+    } else {
+      return showNotify(
+        'በቂ ሒሳብ ወይም Point የለም',
+        `ቀሪ ሒሳብዎ አልቋል (${balance.toFixed(2)} ብር)። በ Point ለመጫወት ቢያንስ ${POINT_COST_PER_CARD} Point ያስፈልጋል (የአሁኑ Point: ${userPoints})።`,
+        '#ef4444'
+      );
     }
+
     selectedCards.push(no);
-    updateBalance(Number(balance) - STK);
+    // ከአንድ ካርቴላ 2 Point መቁጠር
+    updatePoints(userPoints + POINTS_PER_CARD);
+
     allTakenCards[String(no)] = { uid: uid, username: tgUsername };
     renderCardNumberGrid();
     updateUI();
@@ -1005,7 +934,10 @@ $('#grid').onclick = async e => {
       });
     }
   } else {
-    localCountdownDeadline = Date.now() + 30000;
+    // ቆጠራው አንዴ ከጀመረ እንደገና ወደ 30s አይመለስም፤ ባለበት ይቀጥላል
+    if (!isCountingDown || !localCountdownDeadline || localCountdownDeadline <= Date.now()) {
+      localCountdownDeadline = Date.now() + 30000;
+    }
     startCountdown();
     if (hasFirebase()) {
       const existingGame = await fbGet('/sodo_bingo_room/game');
@@ -1013,10 +945,14 @@ $('#grid').onclick = async e => {
         ? existingGame.pool
         : buildShuffledPool();
       const sharedCode = (existingGame && existingGame.gameCode) ? existingGame.gameCode : generateGameCode();
+      const sharedDeadline = (existingGame && existingGame.status === 'countdown' && Number(existingGame.countdownEnd) > Date.now())
+        ? Number(existingGame.countdownEnd)
+        : localCountdownDeadline;
+      localCountdownDeadline = sharedDeadline;
       await fbPatch('/sodo_bingo_room/game', {
         status: 'countdown',
         gameCode: sharedCode,
-        countdownEnd: localCountdownDeadline,
+        countdownEnd: sharedDeadline,
         roundStart: null,
         pool: sharedPool,
         bonus: bonusAmount,
@@ -1046,10 +982,20 @@ function buildShuffledPool() {
   return pool;
 }
 
+// 0s ሳያሳይ 1s ላይ ወደ ጨዋታው ያስገባል
 function handleCountdownTick(rem) {
+  if (rem <= 1) {
+    timeLeft = 1;
+    $('#st-timer').textContent = '1s';
+    if (lastCountdownTickSec !== 1 && selectedCards.length > 0) {
+      lastCountdownTickSec = 1;
+      playCountdownTickTone();
+    }
+    return;
+  }
   timeLeft = rem;
   $('#st-timer').textContent = rem + 's';
-  if (rem >= 1 && rem <= 5 && selectedCards.length > 0) {
+  if (rem >= 2 && rem <= 5 && selectedCards.length > 0) {
     if (lastCountdownTickSec !== rem) {
       lastCountdownTickSec = rem;
       playCountdownTickTone();
@@ -1063,7 +1009,7 @@ function startCountdown() {
   if (!localCountdownDeadline || localCountdownDeadline <= Date.now()) {
     localCountdownDeadline = Date.now() + 30000;
   }
-  const initialRem = Math.max(0, Math.ceil((localCountdownDeadline - Date.now()) / 1000));
+  const initialRem = Math.max(1, Math.ceil((localCountdownDeadline - Date.now()) / 1000));
   handleCountdownTick(initialRem);
 
   clearInterval(countdownInterval);
@@ -1072,16 +1018,16 @@ function startCountdown() {
       clearInterval(countdownInterval);
       return;
     }
-    const rem = Math.max(0, Math.ceil((localCountdownDeadline - Date.now()) / 1000));
-    handleCountdownTick(rem);
-    if (rem <= 0) {
+    const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
+    if (rawRem <= 0) {
       clearInterval(countdownInterval);
       isCountingDown = false;
       lastCountdownTickSec = null;
       localCountdownDeadline = null;
-      $('#st-timer').textContent = '0s';
       beginAutoGame();
+      return;
     }
+    handleCountdownTick(rawRem);
   }, 250);
 }
 
@@ -1119,7 +1065,6 @@ function getActivePlayersCount() {
   return uniquePlayers.size;
 }
 
-// ተጫዋቾች ወይም View Live ላይ ያሉ ተመልካቾች ብቻ አሸናፊውን እንዲያዩ
 function canSeeLiveOrGameWinner() {
   if (!isGameRunning) return false;
   return isViewLiveMode || selectedCards.length > 0 || stashedRoundCards.length > 0;
@@ -1179,8 +1124,29 @@ function updateUI() {
 
   $('#st-players').textContent = playerCount;
   $('#stake-display').textContent = STK;
-  if ($('#lobby-bonus-badge')) {
-    $('#lobby-bonus-badge').textContent = `${bonusAmount}+`;
+  $('#u-points').textContent = userPoints;
+
+  // አድሚን ቦነስ ሲያስቀምጥ ብቻ ይታያል (bonusAmount > 0)
+  const bonusBadge = $('#lobby-bonus-badge');
+  if (bonusBadge) {
+    if (bonusAmount > 0) {
+      bonusBadge.hidden = false;
+      bonusBadge.textContent = `${bonusAmount}+`;
+    } else {
+      bonusBadge.hidden = true;
+    }
+  }
+
+  // ካርቴላ ሲመረጥ ከላይ «ደራሽ» ይታያል (1 ካርቴላ = 8፣ 2 = 16...)
+  const derashBox = $('#lobby-derash-box');
+  const derashValEl = $('#lobby-derash-val');
+  if (derashBox && derashValEl) {
+    if (derash > 0) {
+      derashBox.hidden = false;
+      derashValEl.textContent = derash.toFixed(0);
+    } else {
+      derashBox.hidden = true;
+    }
   }
 
   const hasActiveCardsOrViewing = isGameRunning && (selectedCards.length > 0 || isViewLiveMode);
@@ -1657,10 +1623,15 @@ function startMultiplayerSync() {
     }
 
     if (!isGameRunning && g && g.status === 'countdown' && g.countdownEnd) {
-      const rem = Math.max(0, Math.ceil((Number(g.countdownEnd) - Date.now()) / 1000));
-      isCountingDown = rem > 0;
-      handleCountdownTick(rem);
-      if (rem <= 0 && selectedCards.length > 0) {
+      const serverDeadline = Number(g.countdownEnd);
+      if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverDeadline) > 1500) {
+        localCountdownDeadline = serverDeadline;
+      }
+      const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
+      isCountingDown = rawRem > 0;
+      if (rawRem > 0) {
+        handleCountdownTick(rawRem);
+      } else if (selectedCards.length > 0) {
         if (!g.roundStart) {
           const poolToUse = (Array.isArray(g.pool) && g.pool.length === 75) ? g.pool : buildShuffledPool();
           const codeToUse = g.gameCode || generateGameCode();
@@ -1843,6 +1814,7 @@ function resetGame() {
   lastShownWinSignature = "";
   localCountdownDeadline = null;
   selectedCards = [];
+  cardPaymentSource = {};
   stashedRoundCards = [];
   allTakenCards = {};
   drawnBalls = [];
