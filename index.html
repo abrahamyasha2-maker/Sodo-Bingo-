@@ -419,6 +419,13 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
+// ድምፅ መሰማት ያለበት View Live ነክቶ ሲገባ ወይም ካርቴላ ይዞ ሲጫወት ብቻ ነው
+function canHearGameAudio() {
+  if (!soundEnabled || !isGameRunning) return false;
+  const hasOwnCardsInRound = selectedCards.length > 0 || stashedRoundCards.length > 0;
+  return hasOwnCardsInRound || isViewLiveMode;
+}
+
 function syncControlButtonsUI() {
   const muteBtn = $('#sound-toggle-btn');
   if (muteBtn) {
@@ -442,7 +449,7 @@ function syncControlButtonsUI() {
 function toggleSound() {
   soundEnabled = !soundEnabled;
   syncControlButtonsUI();
-  if (soundEnabled) {
+  if (soundEnabled && canHearGameAudio()) {
     ensureAudioContext();
     speakAmharicFallback('ድምፅ ተከፍቷል');
   }
@@ -482,7 +489,7 @@ function toggleAutoMark() {
 }
 
 function playCountdownTickTone() {
-  if (!soundEnabled) return;
+  if (!soundEnabled || isGameRunning) return;
   const ctx = ensureAudioContext();
   if (!ctx) return;
   try {
@@ -533,7 +540,7 @@ function speakAmharicFallback(text) {
 }
 
 function playFromFolderCandidates(candidates, index, speechText) {
-  if (!soundEnabled) return;
+  if (!canHearGameAudio()) return;
   if (index >= candidates.length) {
     speakAmharicFallback(speechText);
     return;
@@ -552,14 +559,14 @@ function playFromFolderCandidates(candidates, index, speechText) {
 }
 
 function playBallSound(ballNum) {
-  if (!soundEnabled) return;
+  if (!canHearGameAudio()) return;
   const fileName = getBallFileName(ballNum);
   const candidates = [`./${fileName}`, fileName, `./audio/${fileName}`, `audio/${fileName}`];
   playFromFolderCandidates(candidates, 0, getAmharicSpeechText(ballNum));
 }
 
 function playWinSound() {
-  if (!soundEnabled) return;
+  if (!canHearGameAudio()) return;
   const candidates = ['./bingo.mp3', 'bingo.mp3', './audio/bingo.mp3', 'audio/bingo.mp3'];
   playFromFolderCandidates(candidates, 0, 'ቢንጎ አሸንፈዋል');
 }
@@ -868,7 +875,7 @@ $('#grid').onclick = async e => {
     if (latestCard && latestCard.uid && latestCard.uid !== uid) {
       allTakenCards[String(no)] = latestCard;
       renderCardNumberGrid();
-      return showNotify('ካርቴላ ተይዟል', `ካርቴላ #${no} በሌላ ተጫዋች (${latestCard.username || 'Player'}) ተይዟል! እባክዎ ሌላ ይምረጡ።`, '#ef4444');
+      return showNotify('ካርቴላ ተይዟል', 'ይህ ካርቴላ ተይዟል!', '#ef4444');
     }
   }
 
@@ -876,7 +883,7 @@ $('#grid').onclick = async e => {
   const isMine = selectedCards.includes(no);
 
   if (!isMine && takenInfo && takenInfo.uid !== uid) {
-    return showNotify('ካርቴላ ተይዟል', `ካርቴላ #${no} በሌላ ተጫዋች (${takenInfo.username || 'Player'}) ተይዟል! እባክዎ ሌላ ይምረጡ።`, '#ef4444');
+    return showNotify('ካርቴላ ተይዟል', 'ይህ ካርቴላ ተይዟል!', '#ef4444');
   }
 
   lastCardPickTs = Date.now();
@@ -1003,6 +1010,7 @@ function buildShuffledPool() {
 }
 
 function handleCountdownTick(rem) {
+  if (isGameRunning) return;
   if (rem <= 1) {
     timeLeft = 1;
     $('#st-timer').textContent = '1s';
@@ -1135,6 +1143,13 @@ function enterViewLiveMode() {
   }
   gameLayoutInitialized = false;
   updateUI();
+  if (drawnBalls.length > 0 && canHearGameAudio()) {
+    const latest = drawnBalls[drawnBalls.length - 1];
+    if (lastAnnouncedBall !== latest) {
+      lastAnnouncedBall = latest;
+      playBallSound(latest);
+    }
+  }
 }
 
 function updateUI() {
@@ -1148,7 +1163,7 @@ function updateUI() {
   const derashBox = $('#lobby-derash-box');
   const derashValEl = $('#lobby-derash-val');
   if (derashBox && derashValEl) {
-    if (derash > 0) {
+    if (!isGameRunning && derash > 0) {
       derashBox.hidden = false;
       derashValEl.textContent = derash.toFixed(0);
     } else {
@@ -1158,7 +1173,7 @@ function updateUI() {
 
   const bonusBadge = $('#lobby-bonus-badge');
   if (bonusBadge) {
-    if (bonusAmount > 0) {
+    if (!isGameRunning && bonusAmount > 0) {
       bonusBadge.hidden = false;
       bonusBadge.textContent = `${bonusAmount}+`;
     } else {
@@ -1166,12 +1181,12 @@ function updateUI() {
     }
   }
 
-  const hasActiveCardsOrViewing = isGameRunning && (selectedCards.length > 0 || isViewLiveMode);
-  $('#pregame-stats').hidden = hasActiveCardsOrViewing;
-  $('#stake-bar-row').hidden = hasActiveCardsOrViewing;
-  $('#livegame-stats').hidden = !hasActiveCardsOrViewing;
+  // ጨዋታው ሲጀምር የላይኛው Derash እና መደብ ባር ይጠፋል፣ ውስጥ ያለው 5-ሳጥን ባር ይታያል
+  $('#pregame-stats').hidden = isGameRunning;
+  $('#stake-bar-row').hidden = isGameRunning;
+  $('#livegame-stats').hidden = !isGameRunning;
 
-  if(hasActiveCardsOrViewing) {
+  if (isGameRunning) {
     $('#lv-game-code').textContent = currentGameCode || '–';
     $('#lv-derash').textContent = derash.toFixed(2);
     $('#lv-bonus').textContent = bonusAmount;
@@ -1440,8 +1455,10 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
         drawnBalls.push(ball);
       }
       if (idx === currentStepIdx && shouldAnnounce && typeof ball !== 'undefined' && ball !== lastAnnouncedBall) {
-        lastAnnouncedBall = ball;
-        playBallSound(ball);
+        if (canHearGameAudio()) {
+          lastAnnouncedBall = ball;
+          playBallSound(ball);
+        }
       }
     }
     lastStepIndexProcessed = currentStepIdx;
@@ -1489,7 +1506,7 @@ async function beginAutoGame() {
 
 function startSynchronizedRoundFromServer(gameState) {
   if (isGameRunning) return;
-  ensureAudioContext();
+  if (canHearGameAudio()) ensureAudioContext();
   currentGameCode = gameState.gameCode || generateGameCode();
   serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool.slice() : buildShuffledPool();
   roundStartTimestamp = Number(gameState.roundStart) || Date.now();
@@ -1504,6 +1521,7 @@ function startSynchronizedRoundFromServer(gameState) {
 }
 
 function startBallTickerLoop() {
+  clearInterval(countdownInterval);
   isGameRunning = true;
   isCountingDown = false;
   lastCountdownTickSec = null;
@@ -1692,7 +1710,6 @@ function startMultiplayerSync() {
   syncTimer = setInterval(poll, 1000);
 }
 
-// እውነተኛ ቢንጎ መስመሮች (5 አግድም + 5 አቀባዊ + 2 ሰያፍ) እና የመጨረሻዋ የወጣች ቁጥር
 function getCompletedLineContainingLatestDrawnBall(cardId, useAutoRule) {
   if (drawnBalls.length === 0) return null;
   const latestBall = drawnBalls[drawnBalls.length - 1];
