@@ -409,7 +409,6 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
-// ተጫዋቹ ውስጥ ከገባ (ካርቴላ ይዞ ወይም View Live ነክቶ) ብቻ ድምፅ ይሰማል
 function isInsideLiveGame() {
   return isGameRunning && (selectedCards.length > 0 || stashedRoundCards.length > 0 || isViewLiveMode);
 }
@@ -433,7 +432,9 @@ function syncControlButtonsUI() {
     fbPatch(`/sodo_bingo_room/players/${uid}`, {
       autoMarkEnabled: autoMarkEnabled,
       cardIds: selectedCards.slice(),
-      username: tgUsername
+      cardCount: selectedCards.length,
+      username: tgUsername,
+      lastSeen: Date.now()
     }).catch(() => {});
   }
 }
@@ -924,9 +925,18 @@ $('#grid').onclick = async e => {
     }
 
     delete allTakenCards[String(no)];
+    if (!activePlayersMap[uid]) activePlayersMap[uid] = { uid: uid, username: tgUsername };
+    activePlayersMap[uid].cardIds = selectedCards.slice();
+    activePlayersMap[uid].cardCount = selectedCards.length;
+    activePlayersMap[uid].lastSeen = Date.now();
+
     renderCardNumberGrid();
     updateUI();
-    if (hasFirebase()) await fbDelete(`/sodo_bingo_room/cards/${no}`);
+
+    if (hasFirebase()) {
+      await fbDelete(`/sodo_bingo_room/cards/${no}`);
+      await pushMyPresence();
+    }
   } else {
     if (selectedCards.length >= MAX) {
       return showNotify('ገደብ', 'እስከ 4 ካርቴላዎች ብቻ መምረጥ ይቻላል!', '#f59e0b');
@@ -951,23 +961,32 @@ $('#grid').onclick = async e => {
     updatePoints(nextPts + POINTS_PER_CARD);
 
     allTakenCards[String(no)] = { uid: uid, username: tgUsername };
+    activePlayersMap[uid] = {
+      uid: uid,
+      username: tgUsername,
+      cardIds: selectedCards.slice(),
+      cardCount: selectedCards.length,
+      autoMarkEnabled: autoMarkEnabled,
+      lastSeen: Date.now()
+    };
+
     renderCardNumberGrid();
     updateUI();
+
     if (hasFirebase()) {
       await fbSet(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
+      await pushMyPresence();
     }
   }
 
-  pushMyPresence();
-
-  if (selectedCards.length === 0) {
+  if (selectedCards.length === 0 && Object.keys(allTakenCards).length === 0) {
     clearInterval(countdownInterval);
     isCountingDown = false;
     lastCountdownTickSec = null;
     localCountdownDeadline = null;
     timeLeft = 30;
     $('#st-timer').textContent = '30s';
-    if (hasFirebase() && Object.keys(allTakenCards).length === 0) {
+    if (hasFirebase()) {
       await fbSet('/sodo_bingo_room/game', {
         status: 'idle',
         gameCode: '',
@@ -980,7 +999,7 @@ $('#grid').onclick = async e => {
         lastWinInfo: null
       });
     }
-  } else {
+  } else if (selectedCards.length > 0) {
     if (!isCountingDown || !localCountdownDeadline || localCountdownDeadline <= Date.now()) {
       localCountdownDeadline = Date.now() + 30000;
     }
@@ -1013,14 +1032,16 @@ $('#grid').onclick = async e => {
 async function pushMyPresence() {
   if (!hasFirebase()) return;
   const effectiveCardIds = selectedCards.length > 0 ? selectedCards.slice() : stashedRoundCards.slice();
-  await fbSet(`/sodo_bingo_room/players/${uid}`, {
+  const payload = {
     uid: uid,
     username: tgUsername,
     cardCount: effectiveCardIds.length,
     cardIds: effectiveCardIds,
     autoMarkEnabled: autoMarkEnabled,
     lastSeen: Date.now()
-  });
+  };
+  activePlayersMap[uid] = payload;
+  await fbSet(`/sodo_bingo_room/players/${uid}`, payload);
 }
 
 function buildShuffledPool() {
@@ -1080,8 +1101,9 @@ function startCountdown() {
 }
 
 function getDerashAmount() {
+  const activeCardCount = Object.values(allTakenCards || {}).filter(info => info && (info.uid || info.username)).length;
   const totalCardsInRound = hasFirebase()
-    ? Math.max(Object.keys(allTakenCards).length, selectedCards.length, stashedRoundCards.length)
+    ? Math.max(activeCardCount, selectedCards.length, stashedRoundCards.length)
     : Math.max(selectedCards.length, stashedRoundCards.length);
   let totalRev = totalCardsInRound * STK;
   let adminCut = totalRev * 0.2;
@@ -1100,7 +1122,8 @@ function getActivePlayersCount() {
   if (hasFirebase()) {
     const now = Date.now();
     Object.values(activePlayersMap || {}).forEach(p => {
-      if (p && (now - (p.lastSeen || 0) < 20000) && (p.cardCount || 0) > 0) {
+      const pCards = Array.isArray(p && p.cardIds) ? p.cardIds.length : Number((p && p.cardCount) || 0);
+      if (p && (now - (p.lastSeen || 0) < 20000) && pCards > 0) {
         uniquePlayers.add(String(p.uid || p.username));
       }
     });
@@ -1506,6 +1529,25 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
     } else if (isGameRunning && !winnerDeclaredForRound && !pendingWinData) {
       checkAbsentAutoOnPlayersWin();
     }
+
+    if (drawnBalls.length >= serverPoolOrder.length && !winnerDeclaredForRound && !pendingWinData) {
+      clearInterval(gameInterval);
+      resetGame();
+      if (hasFirebase()) {
+        fbDelete('/sodo_bingo_room/cards').catch(() => {});
+        fbSet('/sodo_bingo_room/game', {
+          status: 'idle',
+          gameCode: '',
+          countdownEnd: null,
+          roundStart: null,
+          pool: null,
+          bonus: bonusAmount,
+          callIntervalSec: callIntervalSec,
+          winnerDeclared: false,
+          lastWinInfo: null
+        }).catch(() => {});
+      }
+    }
   }
 }
 
@@ -1648,7 +1690,10 @@ function startMultiplayerSync() {
   clearInterval(syncTimer);
 
   const poll = async () => {
-    await pushMyPresence();
+    const recentPickGrace = (Date.now() - lastCardPickTs) < 4000;
+    if (!recentPickGrace) {
+      await pushMyPresence();
+    }
 
     const roomData = await fbGet('/sodo_bingo_room');
     if (!roomData) {
@@ -1658,21 +1703,35 @@ function startMultiplayerSync() {
       return;
     }
 
-    if (roomData.cards && typeof roomData.cards === 'object') {
-      allTakenCards = roomData.cards;
-    }
-    if (roomData.players && typeof roomData.players === 'object') {
-      activePlayersMap = roomData.players;
+    if (!recentPickGrace) {
+      if (roomData.cards && typeof roomData.cards === 'object') {
+        allTakenCards = roomData.cards;
+      } else {
+        allTakenCards = {};
+      }
     }
 
-    const recentPickGrace = (Date.now() - lastCardPickTs) < 4000;
-    if (!recentPickGrace && stashedRoundCards.length === 0 && roomData.cards && typeof roomData.cards === 'object') {
-      const dbMine = Object.entries(roomData.cards)
-        .filter(([_, info]) => info && info.uid === uid)
-        .map(([cardNo]) => Number(cardNo));
-      if (dbMine.length > 0) {
-        selectedCards = dbMine;
+    if (roomData.players && typeof roomData.players === 'object') {
+      activePlayersMap = roomData.players;
+      if (recentPickGrace && uid) {
+        activePlayersMap[uid] = {
+          uid: uid,
+          username: tgUsername,
+          cardCount: selectedCards.length,
+          cardIds: selectedCards.slice(),
+          autoMarkEnabled: autoMarkEnabled,
+          lastSeen: Date.now()
+        };
       }
+    }
+
+    if (!recentPickGrace && stashedRoundCards.length === 0 && !isGameRunning) {
+      const dbMine = (roomData.cards && typeof roomData.cards === 'object')
+        ? Object.entries(roomData.cards)
+            .filter(([_, info]) => info && info.uid === uid)
+            .map(([cardNo]) => Number(cardNo))
+        : [];
+      selectedCards = dbMine;
     }
 
     if (!isGameRunning && !isUserScrollingGrid) {
@@ -1698,7 +1757,7 @@ function startMultiplayerSync() {
       $('#winner-modal').hidden = true;
     }
 
-    if (!isGameRunning && g && g.status === 'countdown' && g.countdownEnd) {
+    if (!isGameRunning && g && g.status === 'countdown' && g.countdownEnd && selectedCards.length > 0) {
       const serverDeadline = Number(g.countdownEnd);
       if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverDeadline) > 1500) {
         localCountdownDeadline = serverDeadline;
@@ -1731,6 +1790,13 @@ function startMultiplayerSync() {
       }
     } else if (!isGameRunning && selectedCards.length > 0 && !isCountingDown) {
       startCountdown();
+    } else if (!isGameRunning && selectedCards.length === 0 && Object.keys(allTakenCards).length === 0) {
+      clearInterval(countdownInterval);
+      isCountingDown = false;
+      lastCountdownTickSec = null;
+      localCountdownDeadline = null;
+      timeLeft = 30;
+      $('#st-timer').textContent = '30s';
     }
 
     if (g && g.status === 'finished' && !pendingWinData) {
