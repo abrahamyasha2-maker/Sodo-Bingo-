@@ -16,7 +16,7 @@
 }
 html,body{height:100dvh;overflow:hidden;margin:0;padding:0}
 body{background:radial-gradient(circle at top,#0a5e5e 0%,#053636 65%,#032424 100%);color:var(--ink);font-family:"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.25}
-main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 10px 10px 10px;display:flex;flex-direction:column;box-sizing:border-box;gap:8px}
+main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 10px 10px 10px;display:flex;flex-direction:column;box-sizing:border-box;gap:7px}
 [hidden]{display:none!important}
 
 .btn{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:0;padding:7px 11px;border-radius:9px;font-weight:900;cursor:pointer;font-family:inherit;font-size:12px;box-shadow:0 3px 10px rgba(21,128,61,0.4)}
@@ -63,19 +63,31 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .back-to-stake-btn{background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid #7dd3fc;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(2,132,199,0.4)}
 .bonus-pill{background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #bae6fd;color:#ffffff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(37,99,235,0.4)}
 
-.min-players-hint{font-size:11px;font-weight:800;color:#fef08a;text-align:center;background:rgba(2,28,32,0.55);border:1px solid rgba(250,204,21,0.35);border-radius:8px;padding:3px 8px;flex-shrink:0}
-
-/* ቀጫጫ፣ ትንሽ ሳብ ያለ እና ማራኪ የካርቴላ መምረጫ ቁጥሮች */
-.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow-y:auto;overflow-anchor:none;padding:5px 6px;align-content:start;-webkit-overflow-scrolling:touch;contain:layout style;will-change:scroll-position}
-.n{width:100%;aspect-ratio:1.28;min-height:31px;border-radius:10px;border:1px solid rgba(153,246,228,0.34);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:-0.2px;cursor:pointer;background:linear-gradient(160deg,#0f6b6b 0%,#084242 100%);color:#f8fafc;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,0.25);transition:transform 0.1s ease,border-color 0.12s ease;transform:translateZ(0);backface-visibility:hidden}
+/* ቀጫጫ፣ ትንሽ ሳብ ያለ እና ማራኪ የካርቴላ መምረጫ ቁጥሮች (በነፃነት የሚሸበልሉ) */
+.grid{flex:1 1 56%;min-height:125px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow-y:auto;overflow-anchor:none;padding:5px 6px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y;contain:layout style;will-change:scroll-position}
+.n{width:100%;aspect-ratio:1.3;min-height:30px;border-radius:10px;border:1px solid rgba(153,246,228,0.34);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:-0.2px;cursor:pointer;background:linear-gradient(160deg,#0f6b6b 0%,#084242 100%);color:#f8fafc;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,0.25);transition:transform 0.1s ease,border-color 0.12s ease;transform:translateZ(0);backface-visibility:hidden}
 .n:active{transform:scale(0.95) translateZ(0)}
 .m{background:linear-gradient(135deg,#f59e0b 0%,#ea580c 100%)!important;color:#ffffff!important;border-color:#fde68a!important;font-weight:800!important;box-shadow:0 0 9px rgba(234,88,12,0.65)!important}
 .taken-other{background:linear-gradient(135deg,#dc2626 0%,#7f1d1d 100%)!important;color:#fecaca!important;border-color:#fca5a5!important}
 
-.lobby-selected-wrap{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
-.lobby-cards-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow-y:auto;overflow-anchor:none;max-height:175px;padding-right:2px;-webkit-overflow-scrolling:touch}
-.lobby-leave-row{display:flex;justify-content:center;padding-top:2px}
-.lobby-leave-btn{background:linear-gradient(135deg,#ff4d4d,#dc2626);color:#ffffff;border:1.5px solid #fca5a5;border-radius:10px;padding:7px 22px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(220,38,38,0.45)}
+/* የተመረጡ ካርቴላዎች ፓነል (ቁጥሮች ሳይቆረጡ ሙሉ በሙሉ የሚታዩ እና የሚሸበልሉ) */
+.lobby-selected-wrap{flex:0 1 44%;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden;background:rgba(3,28,32,0.45);border:1px solid rgba(94,234,212,0.25);border-radius:12px;padding:6px}
+.lobby-actions-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex-shrink:0}
+.lobby-act-btn{border:0;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;color:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.lobby-act-btn:active{transform:scale(0.96)}
+.act-remove{background:linear-gradient(135deg,#d97706,#b45309)}
+.act-remove-all{background:linear-gradient(135deg,#ea580c,#c2410c)}
+.act-play{background:linear-gradient(135deg,#22c55e,#15803d)}
+.act-leave{background:linear-gradient(135deg,#ff4d4d,#dc2626)}
+
+.lobby-purchased-label{font-size:11px;font-weight:800;color:#e2e8f0;flex-shrink:0}
+.lobby-cards-2x2{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow-y:auto;overflow-anchor:none;padding-right:2px;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-content:start}
+.lobby-mini-card{background:linear-gradient(180deg,#0e5858,#094040);border-radius:10px;padding:5px;border:1.5px solid rgba(94,234,212,0.35);display:flex;flex-direction:column;box-shadow:0 3px 10px rgba(0,0,0,0.25)}
+.lobby-mini-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;font-size:11px;font-weight:900;color:#fef08a}
+.lobby-mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.lobby-mini-hdr{font-size:9px;font-weight:900;text-align:center;padding:1.5px 0;border-radius:3px;color:#fff}
+.lobby-mini-cell{background:#ffffff;color:#090d16;font-size:10.5px;text-align:center;padding:3.5px 0;border-radius:3px;font-weight:900;line-height:1.15}
+.lobby-mini-free{background:#22c55e!important;color:#ffffff!important}
 
 .live-top-strip{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .live-5-stats{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
@@ -221,8 +233,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
     <span class="bonus-pill" id="pick-bonus-pill" hidden>Bonus 1000+</span>
   </div>
 
-  <div class="min-players-hint" id="min-players-hint">ጨዋታው ለመጀመር ቢያንስ 2 ተጫዋቾች ያስፈልጋሉ</div>
-
   <div id="grid" class="grid"></div>
   <div id="selected-cards-preview-container" class="lobby-selected-wrap" hidden></div>
 </section>
@@ -299,6 +309,7 @@ let pendingPickLocks = new Set();
 let stashedRoundCards = [];
 let allTakenCards = {};
 let activePlayersMap = {};
+let roundLockedDerash = null;
 let depositRequests = [];
 let withdrawRequests = [];
 let winnerHistory = [];
@@ -908,7 +919,73 @@ function openWatchLivePage() {
   updateUI();
 }
 
+async function refundSingleCardSelection(no) {
+  const payType = cardPaymentSource[no] || 'balance';
+  const ptsToRemove = typeof pointsAwardedPerCard[no] === 'number' ? pointsAwardedPerCard[no] : pointsPerCard;
+  selectedCards = Array.from(new Set(selectedCards.filter(c => c !== no)));
+  delete cardPaymentSource[no];
+  delete pointsAwardedPerCard[no];
+
+  let nextPts = Math.max(0, userPoints - ptsToRemove);
+  if (payType === 'points') {
+    nextPts += POINT_COST_PER_CARD;
+    updatePoints(nextPts);
+  } else {
+    updatePoints(nextPts);
+    updateBalance(Number(balance) + stakeAmount);
+  }
+
+  delete allTakenCards[String(no)];
+  if (!activePlayersMap[uid]) activePlayersMap[uid] = { uid: uid, username: tgUsername };
+  activePlayersMap[uid].cardIds = selectedCards.slice();
+  activePlayersMap[uid].cardCount = selectedCards.length;
+  activePlayersMap[uid].lastSeen = Date.now();
+
+  if (hasFirebase()) {
+    const existing = await fbGet(`/sodo_bingo_room/cards/${no}`);
+    if (existing && existing.uid === uid) {
+      await fbDelete(`/sodo_bingo_room/cards/${no}`);
+    }
+    await pushMyPresence();
+  }
+}
+
+async function removeLastSelectedCard() {
+  if (isGameRunning || selectedCards.length === 0) return;
+  const lastCard = selectedCards[selectedCards.length - 1];
+  lastCardPickTs = Date.now();
+  await refundSingleCardSelection(lastCard);
+  renderCardNumberGrid();
+  updateUI();
+}
+
+async function removeAllSelectedCards() {
+  if (isGameRunning || selectedCards.length === 0) return;
+  lastCardPickTs = Date.now();
+  const copyCards = selectedCards.slice();
+  for (const cId of copyCards) {
+    await refundSingleCardSelection(cId);
+  }
+  renderCardNumberGrid();
+  updateUI();
+}
+
+async function onLobbyPlayClick() {
+  if (isGameRunning) return;
+  if (selectedCards.length === 0) {
+    showTopAlert('እባክዎ መጀመሪያ ካርቴላ ይምረጡ');
+    return;
+  }
+  if (!hasEnoughPlayersForGame()) {
+    showTopAlert('ቢያንስ 2 ተጫዋቾች ያስፈልጋሉ');
+    return;
+  }
+  lockCurrentDerashPool();
+  await beginAutoGame();
+}
+
 async function leaveGameRound() {
+  const wasPlaying = isGameRunning;
   const cardsToRelease = selectedCards.length > 0 ? selectedCards.slice() : stashedRoundCards.slice();
   selectedCards = [];
   stashedRoundCards = [];
@@ -953,6 +1030,28 @@ async function leaveGameRound() {
       autoMarkEnabled: autoMarkEnabled,
       lastSeen: Date.now()
     });
+
+    if (!wasPlaying && !hasEnoughPlayersForGame()) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      isCountingDown = false;
+      localCountdownDeadline = null;
+      timeLeft = 30;
+      await fbSet('/sodo_bingo_room/game', {
+        status: 'idle',
+        gameCode: '',
+        countdownEnd: null,
+        roundStart: null,
+        pool: null,
+        stake: stakeAmount,
+        patternLines: requiredPatternLines,
+        bonus: bonusAmount,
+        pointsPerCard: pointsPerCard,
+        callIntervalSec: callIntervalSec,
+        winnerDeclared: false,
+        lastWinInfo: null
+      });
+    }
   }
 }
 
@@ -991,6 +1090,9 @@ async function preloadRoomStateFirst() {
 
       const enoughPlayers = hasEnoughPlayersForGame();
       if (g && g.status === 'playing' && g.roundStart && enoughPlayers) {
+        if (typeof g.lockedDerash === 'number' && g.lockedDerash > 0) {
+          roundLockedDerash = Number(g.lockedDerash);
+        }
         currentGameCode = g.gameCode || generateGameCode();
         serverPoolOrder = Array.isArray(g.pool) && g.pool.length === 75 ? g.pool.slice() : buildShuffledPool();
         roundStartTimestamp = Number(g.roundStart) || Date.now();
@@ -1400,34 +1502,9 @@ $('#grid').onclick = async e => {
 
   try {
     if (isMine) {
-      const payType = cardPaymentSource[no] || 'balance';
-      const ptsToRemove = typeof pointsAwardedPerCard[no] === 'number' ? pointsAwardedPerCard[no] : pointsPerCard;
-      selectedCards = Array.from(new Set(selectedCards.filter(c => c !== no)));
-      delete cardPaymentSource[no];
-      delete pointsAwardedPerCard[no];
-
-      let nextPts = Math.max(0, userPoints - ptsToRemove);
-      if (payType === 'points') {
-        nextPts += POINT_COST_PER_CARD;
-        updatePoints(nextPts);
-      } else {
-        updatePoints(nextPts);
-        updateBalance(Number(balance) + stakeAmount);
-      }
-
-      delete allTakenCards[String(no)];
-      if (!activePlayersMap[uid]) activePlayersMap[uid] = { uid: uid, username: tgUsername };
-      activePlayersMap[uid].cardIds = selectedCards.slice();
-      activePlayersMap[uid].cardCount = selectedCards.length;
-      activePlayersMap[uid].lastSeen = Date.now();
-
+      await refundSingleCardSelection(no);
       renderCardNumberGrid();
       updateUI();
-
-      if (hasFirebase()) {
-        await fbDelete(`/sodo_bingo_room/cards/${no}`);
-        await pushMyPresence();
-      }
     } else {
       if (selectedCards.length >= MAX) {
         showTopAlert('እስከ 4 ካርቴላ ብቻ ነው');
@@ -1488,6 +1565,7 @@ $('#grid').onclick = async e => {
           countdownEnd: null,
           roundStart: null,
           pool: null,
+          lockedDerash: null,
           stake: stakeAmount,
           patternLines: requiredPatternLines,
           bonus: bonusAmount,
@@ -1631,6 +1709,7 @@ function startCountdown() {
       $('#st-timer').textContent = '0s';
       $('#stake-card-timer').textContent = '0:00';
       updateCountdownBarWidth();
+      lockCurrentDerashPool();
       if (selectedCards.length > 0) {
         beginAutoGame();
       } else {
@@ -1644,6 +1723,7 @@ function startCountdown() {
 
 function enterRoundAsUnselectedSpectator() {
   if (isGameRunning || !hasEnoughPlayersForGame()) return;
+  lockCurrentDerashPool();
   if (!currentGameCode) currentGameCode = generateGameCode();
   if (!roundStartTimestamp) roundStartTimestamp = Date.now();
   if (!Array.isArray(serverPoolOrder) || serverPoolOrder.length !== 75) {
@@ -1653,7 +1733,7 @@ function enterRoundAsUnselectedSpectator() {
   syncDrawnBallsFromServerClock(false);
 }
 
-function getDerashAmount() {
+function computeCurrentPoolDerash() {
   const activeCardCount = Object.values(allTakenCards || {}).filter(info => info && (info.uid || info.username)).length;
   const totalCardsInRound = hasFirebase()
     ? Math.max(activeCardCount, selectedCards.length, stashedRoundCards.length)
@@ -1661,6 +1741,19 @@ function getDerashAmount() {
   let totalRev = totalCardsInRound * stakeAmount;
   let adminCut = totalRev * 0.2;
   return Math.max(0, totalRev - adminCut);
+}
+
+function lockCurrentDerashPool() {
+  if (typeof roundLockedDerash === 'number' && roundLockedDerash > 0) return roundLockedDerash;
+  roundLockedDerash = computeCurrentPoolDerash();
+  return roundLockedDerash;
+}
+
+function getDerashAmount() {
+  if (isGameRunning && typeof roundLockedDerash === 'number' && roundLockedDerash > 0) {
+    return roundLockedDerash;
+  }
+  return computeCurrentPoolDerash();
 }
 
 function getActivePlayersCount() {
@@ -1809,19 +1902,6 @@ function updateUI() {
     }
   }
 
-  const minHint = $('#min-players-hint');
-  if (minHint) {
-    if (playerCount >= MIN_PLAYERS_TO_START) {
-      minHint.textContent = `${playerCount} ተጫዋቾች ተዘጋጅተዋል — ጨዋታው ሊጀምር ነው`;
-      minHint.style.color = '#86efac';
-      minHint.style.borderColor = 'rgba(134,239,172,0.4)';
-    } else {
-      minHint.textContent = `ጨዋታው ለመጀመር ቢያንስ 2 ተጫዋቾች ያስፈልጋሉ (አሁን: ${playerCount}/2)`;
-      minHint.style.color = '#fef08a';
-      minHint.style.borderColor = 'rgba(250,204,21,0.35)';
-    }
-  }
-
   if (currentScreen === 'live') {
     $('#lv-game-code').textContent = currentGameCode || '–';
     $('#lv-derash').textContent = derash.toFixed(2);
@@ -1859,25 +1939,32 @@ function renderLobbyPreview() {
   let cardsHtml = selectedCards.map(cId => {
     let nums = getCardNumbers(cId);
     return `
-      <div class="card-preview-box">
-        <div class="card-title-row"><b style="font-size:12px;color:#fef08a">Board ${cId}</b></div>
-        <div class="mini-card-grid">
-          <div class="mini-header" style="background:#ef4444">B</div>
-          <div class="mini-header" style="background:#eab308;color:#090d16">I</div>
-          <div class="mini-header" style="background:#16a34a">N</div>
-          <div class="mini-header" style="background:#2563eb">G</div>
-          <div class="mini-header" style="background:#9333ea">O</div>
-          ${nums.map(n => `<div class="mini-cell">${n === "FREE" ? "★" : n}</div>`).join('')}
+      <div class="lobby-mini-card">
+        <div class="lobby-mini-title"><span>Board ${cId}</span></div>
+        <div class="lobby-mini-grid">
+          <div class="lobby-mini-hdr" style="background:#ef4444">B</div>
+          <div class="lobby-mini-hdr" style="background:#eab308;color:#090d16">I</div>
+          <div class="lobby-mini-hdr" style="background:#16a34a">N</div>
+          <div class="lobby-mini-hdr" style="background:#2563eb">G</div>
+          <div class="lobby-mini-hdr" style="background:#9333ea">O</div>
+          ${nums.map(n => {
+            const isFree = n === "FREE";
+            return `<div class="lobby-mini-cell ${isFree ? 'lobby-mini-free' : ''}">${isFree ? "★" : n}</div>`;
+          }).join('')}
         </div>
       </div>
     `;
   }).join('');
 
   container.innerHTML = `
-    <div class="lobby-cards-2x2">${cardsHtml}</div>
-    <div class="lobby-leave-row">
-      <button type="button" class="lobby-leave-btn" onclick="leaveGameRound()">Leave</button>
+    <div class="lobby-actions-row">
+      <button type="button" class="lobby-act-btn act-remove" onclick="removeLastSelectedCard()">Remove</button>
+      <button type="button" class="lobby-act-btn act-remove-all" onclick="removeAllSelectedCards()">Remove All</button>
+      <button type="button" class="lobby-act-btn act-play" onclick="onLobbyPlayClick()">Play</button>
+      <button type="button" class="lobby-act-btn act-leave" onclick="leaveGameRound()">Leave</button>
     </div>
+    <div class="lobby-purchased-label">Your Purchased Cards (${selectedCards.length}/${MAX}):</div>
+    <div class="lobby-cards-2x2">${cardsHtml}</div>
   `;
 }
 
@@ -2054,6 +2141,9 @@ async function refreshBoardAndSync() {
       if (roomData.players) activePlayersMap = roomData.players;
       const g = roomData.game;
       if (g && g.status === 'playing' && g.roundStart) {
+        if (typeof g.lockedDerash === 'number' && g.lockedDerash > 0) {
+          roundLockedDerash = Number(g.lockedDerash);
+        }
         roundStartTimestamp = Number(g.roundStart);
         if (Array.isArray(g.pool) && g.pool.length === 75) serverPoolOrder = g.pool.slice();
         if (typeof g.bonus === 'number') bonusAmount = g.bonus;
@@ -2112,6 +2202,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
           countdownEnd: null,
           roundStart: null,
           pool: null,
+          lockedDerash: null,
           stake: stakeAmount,
           patternLines: requiredPatternLines,
           bonus: 0,
@@ -2128,6 +2219,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
 async function beginAutoGame() {
   if(selectedCards.length === 0 || isGameRunning || !hasEnoughPlayersForGame()) return;
   ensureAudioContext();
+  const lockedPool = lockCurrentDerashPool();
   if (!currentGameCode) currentGameCode = generateGameCode();
   const nowTs = Date.now();
   const sharedPool = (Array.isArray(serverPoolOrder) && serverPoolOrder.length === 75)
@@ -2145,6 +2237,7 @@ async function beginAutoGame() {
       gameCode: currentGameCode,
       roundStart: nowTs,
       pool: sharedPool,
+      lockedDerash: lockedPool,
       stake: stakeAmount,
       patternLines: requiredPatternLines,
       bonus: bonusAmount,
@@ -2163,6 +2256,11 @@ async function beginAutoGame() {
 
 function startSynchronizedRoundFromServer(gameState) {
   if (isGameRunning || !hasEnoughPlayersForGame()) return;
+  if (typeof gameState.lockedDerash === 'number' && gameState.lockedDerash > 0) {
+    roundLockedDerash = Number(gameState.lockedDerash);
+  } else {
+    lockCurrentDerashPool();
+  }
   currentGameCode = gameState.gameCode || generateGameCode();
   serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool.slice() : buildShuffledPool();
   roundStartTimestamp = Number(gameState.roundStart) || Date.now();
@@ -2360,6 +2458,9 @@ function startMultiplayerSync() {
     if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) {
       callIntervalSec = Number(g.callIntervalSec);
     }
+    if (g && typeof g.lockedDerash === 'number' && g.lockedDerash > 0) {
+      roundLockedDerash = Number(g.lockedDerash);
+    }
 
     if (g && g.lastWinInfo && g.lastWinInfo.signature && canSeeLiveOrGameWinner()) {
       if (!drawnBalls.length && Array.isArray(g.pool) && g.roundStart) {
@@ -2395,6 +2496,7 @@ function startMultiplayerSync() {
       if (!countdownInterval) startCountdown();
       const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
       if (rawRem <= 0) {
+        lockCurrentDerashPool();
         if (selectedCards.length > 0) beginAutoGame();
         else enterRoundAsUnselectedSpectator();
       } else {
@@ -2590,6 +2692,7 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
         countdownEnd: null,
         roundStart: null,
         pool: null,
+        lockedDerash: null,
         stake: stakeAmount,
         patternLines: requiredPatternLines,
         bonus: 0,
@@ -2616,6 +2719,7 @@ function resetGame() {
   pendingWinData = null;
   lastShownWinSignature = "";
   localCountdownDeadline = null;
+  roundLockedDerash = null;
   selectedCards = [];
   cardPaymentSource = {};
   pointsAwardedPerCard = {};
