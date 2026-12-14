@@ -130,14 +130,14 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 .taken-mini-toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,23,42,0.95);color:#fca5a5;border:1px solid rgba(239,68,68,0.65);border-radius:999px;padding:5px 14px;font-size:11.5px;font-weight:800;z-index:90;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.45);white-space:nowrap}
 
 .md{position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
-.md>div{background:var(--card);border-radius:16px;padding:18px;max-width:350px;width:100%;text-align:center;border:1px solid rgba(255,255,255,0.12)}
+.md>div{background:var(--card);border-radius:16px;padding:18px;max-width:360px;width:100%;text-align:center;border:1px solid rgba(255,255,255,0.12)}
 .win-big-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
 .win-big-header{font-size:11px;font-weight:800;text-align:center;padding:4px 0;border-radius:4px}
 .win-big-cell{font-size:13px;text-align:center;padding:8px 0;border-radius:4px;font-weight:800}
 
 .input-field{width:100%;padding:8px;border-radius:6px;border:1px solid var(--cell);background:var(--bg);color:var(--ink);margin-bottom:8px;box-sizing:border-box;font-size:13px;font-family:inherit}
-.admin-req-box{background:#334155;padding:7px;border-radius:8px;margin-bottom:6px;text-align:left;font-size:11px}
-.tab-btn{flex:1;padding:5px;border:0;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;background:#0b132b;color:var(--mute)}
+.admin-req-box{background:#334155;padding:8px;border-radius:8px;margin-bottom:7px;text-align:left;font-size:11px}
+.tab-btn{flex:1;padding:5px 4px;border:0;border-radius:6px;font-weight:700;font-size:10.5px;cursor:pointer;font-family:inherit;background:#0b132b;color:var(--mute)}
 .tab-btn.active{background:var(--hot);color:#fff}
 </style></head><body><main>
 
@@ -216,13 +216,15 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 </div>
 
 <div id="admin-modal" class="md" hidden>
-  <div style="max-width:350px">
+  <div style="max-width:360px">
     <h3 style="margin:0 0 8px">የአስተዳዳሪ መቆጣጠሪያ</h3>
-    <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">
+    <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
       <button class="tab-btn active" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Speed</button>
+      <button class="tab-btn" id="tab-deposits" onclick="switchAdminTab('deposits')">Deposit</button>
+      <button class="tab-btn" id="tab-withdraws" onclick="switchAdminTab('withdraws')">Withdraw</button>
       <button class="tab-btn" id="tab-winners" onclick="switchAdminTab('winners')">Winners</button>
     </div>
-    <div id="admin-req-list" style="max-height:220px;overflow-y:auto;margin-bottom:10px"></div>
+    <div id="admin-req-list" style="max-height:250px;overflow-y:auto;margin-bottom:10px"></div>
     <button class="btn btn-danger" onclick="$('#admin-modal').hidden=true" style="width:100%">ዝጋ</button>
   </div>
 </div>
@@ -240,6 +242,8 @@ let cardPaymentSource={};
 let stashedRoundCards = [];
 let allTakenCards = {};
 let activePlayersMap = {};
+let depositRequests = [];
+let withdrawRequests = [];
 let winnerHistory = [];
 let adminTab = 'bonus';
 let gameInterval = null;
@@ -341,6 +345,46 @@ function showTakenToast(msg = 'ይህ ካርቴላ ተይዟል') {
   takenToastTimer = setTimeout(() => {
     el.hidden = true;
   }, 1800);
+}
+
+function loadLocalTxRequests() {
+  try {
+    const depRaw = localStorage.getItem('sodo_deposit_requests');
+    depositRequests = depRaw ? JSON.parse(depRaw) : [];
+    if (!Array.isArray(depositRequests)) depositRequests = [];
+  } catch (_) { depositRequests = []; }
+
+  try {
+    const witRaw = localStorage.getItem('sodo_withdraw_requests');
+    withdrawRequests = witRaw ? JSON.parse(witRaw) : [];
+    if (!Array.isArray(withdrawRequests)) withdrawRequests = [];
+  } catch (_) { withdrawRequests = []; }
+}
+
+function saveLocalTxRequests() {
+  try {
+    localStorage.setItem('sodo_deposit_requests', JSON.stringify(depositRequests));
+    localStorage.setItem('sodo_withdraw_requests', JSON.stringify(withdrawRequests));
+  } catch (_) {}
+}
+
+async function syncDepositsAndWithdrawsFromRoom(roomData) {
+  if (!roomData) return;
+  if (roomData.deposits && typeof roomData.deposits === 'object') {
+    depositRequests = Object.entries(roomData.deposits).map(([id, item]) => ({
+      id: item && item.id ? item.id : id,
+      fbKey: id,
+      ...(item || {})
+    }));
+  }
+  if (roomData.withdraws && typeof roomData.withdraws === 'object') {
+    withdrawRequests = Object.entries(roomData.withdraws).map(([id, item]) => ({
+      id: item && item.id ? item.id : id,
+      fbKey: id,
+      ...(item || {})
+    }));
+  }
+  saveLocalTxRequests();
 }
 
 function loadWinnerHistory() {
@@ -736,6 +780,7 @@ async function preloadRoomStateFirst() {
   if (hasFirebase()) {
     const roomData = await fbGet('/sodo_bingo_room');
     if (roomData) {
+      await syncDepositsAndWithdrawsFromRoom(roomData);
       if (roomData.cards && typeof roomData.cards === 'object') {
         allTakenCards = roomData.cards;
         const dbMine = Object.entries(roomData.cards)
@@ -766,6 +811,7 @@ async function preloadRoomStateFirst() {
 
 window.addEventListener('DOMContentLoaded', async () => {
   loadWinnerHistory();
+  loadLocalTxRequests();
   setInterval(checkAndReset12HourWinners, 60000);
   const savedBonus = parseFloat(localStorage.getItem('sodo_game_bonus'));
   if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus > 0) {
@@ -811,6 +857,7 @@ function updatePoints(newPts){
 function openAdmin(){
   if (!isCurrentUserAdmin()) return;
   checkAndReset12HourWinners();
+  loadLocalTxRequests();
   const pin = prompt('የአስተዳዳሪ ፒን ኮድ ያስገቡ:');
   if(pin === '1234') {
     switchAdminTab(adminTab);
@@ -825,6 +872,8 @@ function switchAdminTab(tab){
   checkAndReset12HourWinners();
   adminTab = tab;
   $('#tab-bonus').className = tab === 'bonus' ? 'tab-btn active' : 'tab-btn';
+  $('#tab-deposits').className = tab === 'deposits' ? 'tab-btn active' : 'tab-btn';
+  $('#tab-withdraws').className = tab === 'withdraws' ? 'tab-btn active' : 'tab-btn';
   $('#tab-winners').className = tab === 'winners' ? 'tab-btn active' : 'tab-btn';
   renderAdminRequests();
 }
@@ -851,13 +900,136 @@ function saveAdminBonusAndSpeed(){
   showTakenToast(`ተቀይሯል (${callIntervalSec}s)`);
 }
 
+async function addManualDepositRequest() {
+  if (!isCurrentUserAdmin()) return;
+  const targetUser = normalizeUsername($('#admin-dep-user').value || tgUsername);
+  const amt = parseFloat($('#admin-dep-amt').value);
+  const refCode = ($('#admin-dep-ref').value || '').trim() || ('DEP-' + Date.now().toString().slice(-5));
+  if (isNaN(amt) || amt <= 0) return showTakenToast('ትክክለኛ የገንዘብ መጠን ያስገቡ');
+
+  const id = 'dep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+  const item = {
+    id: id,
+    uid: uid,
+    username: targetUser,
+    amount: Math.round(amt * 100) / 100,
+    refCode: refCode,
+    status: 'pending',
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+
+  depositRequests.unshift(item);
+  saveLocalTxRequests();
+  if (hasFirebase()) {
+    await fbSet(`/sodo_bingo_room/deposits/${id}`, item);
+  }
+  showTakenToast('የ Deposit ጥያቄ ተመዝግቧል');
+  renderAdminRequests();
+}
+
+async function approveDepositRequest(id) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = depositRequests.findIndex(r => r.id === id || r.fbKey === id);
+  if (idx === -1) return;
+  const req = depositRequests[idx];
+  const amt = Number(req.amount) || 0;
+  if (amt > 0 && (!req.uid || req.uid === uid || req.username === tgUsername)) {
+    updateBalance(Number(balance) + amt);
+  }
+  const fbKey = req.fbKey || req.id;
+  depositRequests.splice(idx, 1);
+  saveLocalTxRequests();
+  if (hasFirebase()) {
+    await fbDelete(`/sodo_bingo_room/deposits/${fbKey}`);
+  }
+  showTakenToast(`Deposit +${amt.toFixed(2)} ተረጋግጧል`);
+  renderAdminRequests();
+}
+
+async function deleteDepositRequest(id) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = depositRequests.findIndex(r => r.id === id || r.fbKey === id);
+  if (idx === -1) return;
+  const req = depositRequests[idx];
+  const fbKey = req.fbKey || req.id;
+  depositRequests.splice(idx, 1);
+  saveLocalTxRequests();
+  if (hasFirebase()) {
+    await fbDelete(`/sodo_bingo_room/deposits/${fbKey}`);
+  }
+  showTakenToast('የ Deposit ጥያቄ ተሰርዟል');
+  renderAdminRequests();
+}
+
+async function addManualWithdrawRequest() {
+  if (!isCurrentUserAdmin()) return;
+  const targetUser = normalizeUsername($('#admin-wit-user').value || tgUsername);
+  const amt = parseFloat($('#admin-wit-amt').value);
+  const accInfo = ($('#admin-wit-acc').value || '').trim() || 'Telebirr/CBE';
+  if (isNaN(amt) || amt <= 0) return showTakenToast('ትክክለኛ የገንዘብ መጠን ያስገቡ');
+
+  const id = 'wit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+  const item = {
+    id: id,
+    uid: uid,
+    username: targetUser,
+    amount: Math.round(amt * 100) / 100,
+    account: accInfo,
+    status: 'pending',
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+
+  withdrawRequests.unshift(item);
+  saveLocalTxRequests();
+  if (hasFirebase()) {
+    await fbSet(`/sodo_bingo_room/withdraws/${id}`, item);
+  }
+  showTakenToast('የ Withdraw ጥያቄ ተመዝግቧል');
+  renderAdminRequests();
+}
+
+async function approveWithdrawRequest(id) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = withdrawRequests.findIndex(r => r.id === id || r.fbKey === id);
+  if (idx === -1) return;
+  const req = withdrawRequests[idx];
+  const amt = Number(req.amount) || 0;
+  const fbKey = req.fbKey || req.id;
+  withdrawRequests.splice(idx, 1);
+  saveLocalTxRequests();
+  if (hasFirebase()) {
+    await fbDelete(`/sodo_bingo_room/withdraws/${fbKey}`);
+  }
+  showTakenToast(`Withdraw ${amt.toFixed(2)} ተረጋግጧል`);
+  renderAdminRequests();
+}
+
+async function deleteWithdrawRequest(id) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = withdrawRequests.findIndex(r => r.id === id || r.fbKey === id);
+  if (idx === -1) return;
+  const req = withdrawRequests[idx];
+  const amt = Number(req.amount) || 0;
+  if (amt > 0 && (!req.uid || req.uid === uid || req.username === tgUsername)) {
+    updateBalance(Number(balance) + amt);
+  }
+  const fbKey = req.fbKey || req.id;
+  withdrawRequests.splice(idx, 1);
+  saveLocalTxRequests();
+  if (hasFirebase()) {
+    await fbDelete(`/sodo_bingo_room/withdraws/${fbKey}`);
+  }
+  showTakenToast('የ Withdraw ጥያቄ ተሰርዟል');
+  renderAdminRequests();
+}
+
 function renderAdminRequests(){
   if (!isCurrentUserAdmin()) return;
   const list = $('#admin-req-list');
   if(adminTab === 'bonus') {
     list.innerHTML = `
       <div class="admin-req-box">
-        <b>የአሁኑ Bonus:</b> ${bonusAmount > 0 ? bonusAmount + '+' : 'አልተቀመጠም'}<br>
+        <b>የአሁኑ Bonus (ለዚህ ዙር):</b> ${bonusAmount > 0 ? bonusAmount + '+' : 'አልተቀመጠም'}<br>
         <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="የ Bonus መጠን (0 = ይደበቃል)">
         <b>የቁጥር ጥሪ ፍጥነት (ሰከንድ):</b><br>
         <select id="admin-speed-select" class="input-field" style="margin-top:6px;margin-bottom:8px">
@@ -869,6 +1041,54 @@ function renderAdminRequests(){
         </select>
         <button class="btn" style="width:100%" onclick="saveAdminBonusAndSpeed()">አስቀምጥ</button>
       </div>
+    `;
+  } else if (adminTab === 'deposits') {
+    const rowsHtml = depositRequests.length === 0
+      ? '<p style="font-size:11px;color:var(--mute);margin:4px 0">የተመዘገበ Deposit ጥያቄ የለም</p>'
+      : depositRequests.map(r => `
+        <div class="admin-req-box">
+          <b>ተጠቃሚ:</b> ${r.username || '@user'} | <b>መጠን:</b> ${Number(r.amount || 0).toFixed(2)} ብር<br>
+          <span style="color:#cbd5e1">ማጣቀሻ: ${r.refCode || '–'} | ሰዓት: ${r.time || '–'}</span>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button type="button" class="btn" style="flex:1" onclick="approveDepositRequest('${r.id}')">አረጋግጥ</button>
+            <button type="button" class="btn btn-danger" style="flex:1" onclick="deleteDepositRequest('${r.id}')">ሰርዝ</button>
+          </div>
+        </div>
+      `).join('');
+
+    list.innerHTML = `
+      <div class="admin-req-box">
+        <b>አዲስ Deposit መመዝገቢያ:</b>
+        <input type="text" id="admin-dep-user" class="input-field" style="margin-top:5px;margin-bottom:5px" value="${tgUsername}" placeholder="@username">
+        <input type="number" id="admin-dep-amt" class="input-field" style="margin-bottom:5px" placeholder="የገንዘብ መጠን (ብር)">
+        <input type="text" id="admin-dep-ref" class="input-field" style="margin-bottom:6px" placeholder="የክፍያ ማጣቀሻ / ኮድ">
+        <button type="button" class="btn btn-warn" style="width:100%" onclick="addManualDepositRequest()">Deposit አክል</button>
+      </div>
+      ${rowsHtml}
+    `;
+  } else if (adminTab === 'withdraws') {
+    const rowsHtml = withdrawRequests.length === 0
+      ? '<p style="font-size:11px;color:var(--mute);margin:4px 0">የተመዘገበ Withdraw ጥያቄ የለም</p>'
+      : withdrawRequests.map(r => `
+        <div class="admin-req-box">
+          <b>ተጠቃሚ:</b> ${r.username || '@user'} | <b>መጠን:</b> ${Number(r.amount || 0).toFixed(2)} ብር<br>
+          <span style="color:#cbd5e1">ሒሳብ: ${r.account || '–'} | ሰዓት: ${r.time || '–'}</span>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button type="button" class="btn" style="flex:1" onclick="approveWithdrawRequest('${r.id}')">አረጋግጥ</button>
+            <button type="button" class="btn btn-danger" style="flex:1" onclick="deleteWithdrawRequest('${r.id}')">ሰርዝ</button>
+          </div>
+        </div>
+      `).join('');
+
+    list.innerHTML = `
+      <div class="admin-req-box">
+        <b>አዲስ Withdraw መመዝገቢያ:</b>
+        <input type="text" id="admin-wit-user" class="input-field" style="margin-top:5px;margin-bottom:5px" value="${tgUsername}" placeholder="@username">
+        <input type="number" id="admin-wit-amt" class="input-field" style="margin-bottom:5px" placeholder="የማውጫ መጠን (ብር)">
+        <input type="text" id="admin-wit-acc" class="input-field" style="margin-bottom:6px" placeholder="ስልክ ወይም የባንክ ሒሳብ">
+        <button type="button" class="btn btn-warn" style="width:100%" onclick="addManualWithdrawRequest()">Withdraw አክል</button>
+      </div>
+      ${rowsHtml}
     `;
   } else {
     checkAndReset12HourWinners();
@@ -1249,7 +1469,7 @@ function updateUI() {
 
   const bonusBadge = $('#lobby-bonus-badge');
   if (bonusBadge) {
-    if (!isInsideLiveGame() && bonusAmount > 0) {
+    if (!isGameRunning && !isInsideLiveGame() && bonusAmount > 0) {
       bonusBadge.hidden = false;
       bonusBadge.textContent = `${bonusAmount}+`;
     } else {
@@ -1495,6 +1715,7 @@ async function refreshBoardAndSync() {
   if (hasFirebase()) {
     const roomData = await fbGet('/sodo_bingo_room');
     if (roomData) {
+      await syncDepositsAndWithdrawsFromRoom(roomData);
       if (roomData.cards) allTakenCards = roomData.cards;
       if (roomData.players) activePlayersMap = roomData.players;
       const g = roomData.game;
@@ -1553,6 +1774,8 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
 
     if (drawnBalls.length >= serverPoolOrder.length && !winnerDeclaredForRound && !pendingWinData) {
       clearInterval(gameInterval);
+      bonusAmount = 0;
+      localStorage.setItem('sodo_game_bonus', '0');
       resetGame();
       if (hasFirebase()) {
         fbDelete('/sodo_bingo_room/cards').catch(() => {});
@@ -1562,7 +1785,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
           countdownEnd: null,
           roundStart: null,
           pool: null,
-          bonus: bonusAmount,
+          bonus: 0,
           callIntervalSec: callIntervalSec,
           winnerDeclared: false,
           lastWinInfo: null
@@ -1725,6 +1948,8 @@ function startMultiplayerSync() {
       return;
     }
 
+    await syncDepositsAndWithdrawsFromRoom(roomData);
+
     if (!recentPickGrace) {
       if (roomData.cards && typeof roomData.cards === 'object') {
         allTakenCards = roomData.cards;
@@ -1821,6 +2046,8 @@ function startMultiplayerSync() {
     if (g && g.status === 'finished' && !pendingWinData) {
       clearInterval(gameInterval);
       if ($('#winner-modal').hidden) {
+        bonusAmount = 0;
+        localStorage.setItem('sodo_game_bonus', '0');
         resetGame();
       }
     }
@@ -1961,9 +2188,13 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
     winningBall: winningBallNum
   };
 
+  bonusAmount = 0;
+  localStorage.setItem('sodo_game_bonus', '0');
+
   if (hasFirebase()) {
     await fbPatch('/sodo_bingo_room/game', {
       status: 'finished',
+      bonus: 0,
       lastWinInfo: winInfoPayload
     });
   }
@@ -1985,7 +2216,7 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
         countdownEnd: null,
         roundStart: null,
         pool: null,
-        bonus: bonusAmount,
+        bonus: 0,
         callIntervalSec: callIntervalSec,
         winnerDeclared: false,
         lastWinInfo: null
