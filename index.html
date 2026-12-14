@@ -15,7 +15,6 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 .btn-warn{background:#f59e0b;color:#000}
 .btn-danger{background:#ef4444;color:#fff}
 
-/* ከላይ ግጥም ብሎ የሚጀምር 4 ሳጥን (ተጫዋቾች | ሊጀመር ነው | ቀሪ ሒሳብ | Point) */
 .top-4-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex-shrink:0}
 .stat-box-4{background:#162038;border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:4px 3px;text-align:center}
 .stat-box-4 .lbl{font-size:10px;color:#cbd5e1;font-weight:700;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -26,12 +25,14 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 .stat-box-5 .lbl{font-size:10px;color:#cbd5e1;font-weight:700;margin-bottom:1px}
 .stat-box-5 .val{font-size:12px;font-weight:800;color:#ffffff;line-height:1.15}
 
-/* አጭር የመደብ መስመር + ለብቻው የሚታይ ቦነስ + ደራሽ */
-.stake-bar-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0}
-.stake-compact-box{background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:3px 9px;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;min-height:22px}
+/* መደብ + Derash + Bonus አጠገብ ለአጠገብ */
+.stake-bar-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0}
+.stake-compact-box{background:#162038;border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:3px 9px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;min-height:22px}
 .stake-val{color:#f8fafc;font-size:12px;font-weight:800}
 
-.bonus-standalone-badge{background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;line-height:1.15;display:inline-flex;align-items:center}
+.derash-pill-box{background:#162038;border:1px solid rgba(250,204,21,0.35);border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;color:#facc15;display:inline-flex;align-items:center;gap:4px;min-height:22px}
+
+.bonus-standalone-badge{background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;line-height:1.15;display:inline-flex;align-items:center;min-height:22px}
 
 @keyframes slowBonusBlink{
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -40,8 +41,6 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
 .bonus-slow-blink{
   animation: slowBonusBlink 1.8s ease-in-out infinite;
 }
-
-.derash-pill-box{background:#162038;border:1px solid rgba(250,204,21,0.35);border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;color:#facc15;display:inline-flex;align-items:center;gap:4px;margin-left:auto}
 
 .view-live-gate{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border-radius:14px;padding:24px 16px;text-align:center;border:1px solid rgba(255,255,255,0.1);gap:18px}
 .wait-round-big-msg{font-size:20px;font-weight:900;color:#f8fafc;line-height:1.45;max-width:320px}
@@ -191,12 +190,12 @@ main{max-width:480px;height:100dvh;margin:0 auto;padding:2px 5px 5px 5px;display
     <span class="stake-val" id="stake-display">10</span>
   </div>
 
-  <div class="bonus-standalone-badge bonus-slow-blink" id="lobby-bonus-badge" hidden>1000+</div>
-
   <div class="derash-pill-box" id="lobby-derash-box" hidden>
-    <span>ደራሽ:</span>
-    <span id="lobby-derash-val">0.00</span>
+    <span>Derash</span>
+    <span id="lobby-derash-val">0</span>
   </div>
+
+  <div class="bonus-standalone-badge bonus-slow-blink" id="lobby-bonus-badge" hidden>1000+</div>
 </div>
 
 <section id="lobby" style="flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden">
@@ -276,7 +275,7 @@ let winningIndicesPerCard = {};
 let winningBallNum = null;
 let gameLayoutInitialized = false;
 let currentGameCode = "";
-let bonusAmount = 0; // አድሚን ሲያስቀምጥ ብቻ ይታያል
+let bonusAmount = 0;
 let callIntervalSec = 6;
 let audioCtx = null;
 let soundEnabled = true;
@@ -431,6 +430,13 @@ function syncControlButtonsUI() {
   if (autoBtn) {
     autoBtn.textContent = autoMarkEnabled ? 'Auto ON' : 'Auto OFF';
     autoBtn.className = autoMarkEnabled ? 'toggle-pill-btn' : 'toggle-pill-btn off';
+  }
+  if (hasFirebase() && uid && selectedCards.length > 0) {
+    fbPatch(`/sodo_bingo_room/players/${uid}`, {
+      autoMarkEnabled: autoMarkEnabled,
+      cardIds: selectedCards.slice(),
+      username: tgUsername
+    }).catch(() => {});
   }
 }
 
@@ -849,7 +855,11 @@ function renderAdminRequests(){
 
 $('#grid').onclick = async e => {
   ensureAudioContext();
-  if(isGameRunning) return;
+  // ጨዋታው ከጀመረ ወይም ካርቴላ ያልመረጠ ከሆነ ካርቴላ መምረጥ አይቻልም
+  if(isGameRunning) {
+    updateUI();
+    return;
+  }
   const btn = e.target.closest('button[data-no]');
   if(!btn) return;
   const no = +btn.dataset.no;
@@ -869,6 +879,9 @@ $('#grid').onclick = async e => {
     selectedCards = selectedCards.filter(c => c !== no);
     delete cardPaymentSource[no];
 
+    // ካርቴላ ሲሰረዝ የተጨመረው 2 Point ይቀነሳል
+    updatePoints(userPoints - POINTS_PER_CARD);
+
     if (payType === 'points') {
       updatePoints(userPoints + POINT_COST_PER_CARD);
     } else {
@@ -884,7 +897,6 @@ $('#grid').onclick = async e => {
       return showNotify('ገደብ', 'እስከ 4 ካርቴላዎች ብቻ መምረጥ ይቻላል!', '#f59e0b');
     }
 
-    // ቀሪ ሒሳብ (balance) በቂ ከሆነ በብር ይቀነሳል፤ ቀሪ ሒሳብ ካለቀ (< 10) በ Point ይጫወታል (10 Point = 1 ካርቴላ)
     if (balance >= STK) {
       updateBalance(Number(balance) - STK);
       cardPaymentSource[no] = 'balance';
@@ -900,7 +912,7 @@ $('#grid').onclick = async e => {
     }
 
     selectedCards.push(no);
-    // ከአንድ ካርቴላ 2 Point መቁጠር
+    // ካርቴላ ሲመረጥ +2 Point ይጨምራል
     updatePoints(userPoints + POINTS_PER_CARD);
 
     allTakenCards[String(no)] = { uid: uid, username: tgUsername };
@@ -934,7 +946,6 @@ $('#grid').onclick = async e => {
       });
     }
   } else {
-    // ቆጠራው አንዴ ከጀመረ እንደገና ወደ 30s አይመለስም፤ ባለበት ይቀጥላል
     if (!isCountingDown || !localCountdownDeadline || localCountdownDeadline <= Date.now()) {
       localCountdownDeadline = Date.now() + 30000;
     }
@@ -966,11 +977,13 @@ $('#grid').onclick = async e => {
 
 async function pushMyPresence() {
   if (!hasFirebase()) return;
-  const effectiveCardCount = Math.max(selectedCards.length, stashedRoundCards.length);
+  const effectiveCardIds = selectedCards.length > 0 ? selectedCards.slice() : stashedRoundCards.slice();
   await fbSet(`/sodo_bingo_room/players/${uid}`, {
     uid: uid,
     username: tgUsername,
-    cardCount: effectiveCardCount,
+    cardCount: effectiveCardIds.length,
+    cardIds: effectiveCardIds,
+    autoMarkEnabled: autoMarkEnabled,
     lastSeen: Date.now()
   });
 }
@@ -982,7 +995,6 @@ function buildShuffledPool() {
   return pool;
 }
 
-// 0s ሳያሳይ 1s ላይ ወደ ጨዋታው ያስገባል
 function handleCountdownTick(rem) {
   if (rem <= 1) {
     timeLeft = 1;
@@ -1126,18 +1138,7 @@ function updateUI() {
   $('#stake-display').textContent = STK;
   $('#u-points').textContent = userPoints;
 
-  // አድሚን ቦነስ ሲያስቀምጥ ብቻ ይታያል (bonusAmount > 0)
-  const bonusBadge = $('#lobby-bonus-badge');
-  if (bonusBadge) {
-    if (bonusAmount > 0) {
-      bonusBadge.hidden = false;
-      bonusBadge.textContent = `${bonusAmount}+`;
-    } else {
-      bonusBadge.hidden = true;
-    }
-  }
-
-  // ካርቴላ ሲመረጥ ከላይ «ደራሽ» ይታያል (1 ካርቴላ = 8፣ 2 = 16...)
+  // ካርቴላ ሲመረጥ «መደብ» አጠገብ Derash ይታያል
   const derashBox = $('#lobby-derash-box');
   const derashValEl = $('#lobby-derash-val');
   if (derashBox && derashValEl) {
@@ -1146,6 +1147,17 @@ function updateUI() {
       derashValEl.textContent = derash.toFixed(0);
     } else {
       derashBox.hidden = true;
+    }
+  }
+
+  // Bonus ከተቀመጠ ከደራሹ አጠገብ ይታያል
+  const bonusBadge = $('#lobby-bonus-badge');
+  if (bonusBadge) {
+    if (bonusAmount > 0) {
+      bonusBadge.hidden = false;
+      bonusBadge.textContent = `${bonusAmount}+`;
+    } else {
+      bonusBadge.hidden = true;
     }
   }
 
@@ -1213,6 +1225,7 @@ function renderGameLayout() {
   const viewGate = $('#view-live-gate');
   const numSel = $('#number-selection-container');
 
+  // ጨዋታው ጀምሮ ካርቴላ ያልመረጠ ወዲያው ወደ View Live ይቀየራል
   if (isGameRunning && selectedCards.length === 0 && !isViewLiveMode) {
     numSel.hidden = true;
     container.style.display = 'none';
@@ -1235,6 +1248,8 @@ function renderGameLayout() {
   numSel.hidden = true;
   container.style.display = 'flex';
 
+  const isPlayerWithCards = selectedCards.length > 0 && !isViewLiveMode;
+
   if(!gameLayoutInitialized) {
     let mbHtml = `<div class="master-board" id="live-master-board">`;
     const cols = [
@@ -1254,10 +1269,11 @@ function renderGameLayout() {
     });
     mbHtml += `</div>`;
 
+    // ካርቴላ ሳይዝ ለሚከታተል (View Live) Refresh አይታይም
     let leftColHtml = `
       <div class="left-board-col">
         ${mbHtml}
-        <button type="button" class="refresh-board-btn" onclick="refreshBoardAndSync()">Refresh</button>
+        ${isPlayerWithCards ? `<button type="button" class="refresh-board-btn" onclick="refreshBoardAndSync()">Refresh</button>` : ''}
       </div>
     `;
 
@@ -1285,7 +1301,7 @@ function renderGameLayout() {
       `;
     }).join('');
 
-    const controlsHtml = selectedCards.length > 0 ? `
+    const controlsHtml = isPlayerWithCards ? `
       <div class="controls-below-history">
         <button type="button" id="auto-mark-btn" class="toggle-pill-btn" onclick="toggleAutoMark()">Auto ON</button>
         <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
@@ -1296,10 +1312,11 @@ function renderGameLayout() {
       </div>
     `;
 
-    const cardsListHtml = selectedCards.length > 0
+    const cardsListHtml = isPlayerWithCards
       ? `<div class="scrollable-cards-container" id="live-scrollable-cards">${cardsHtml}</div>`
       : `<div class="scrollable-cards-container" id="live-scrollable-cards"><div style="background:var(--card);border-radius:10px;padding:12px;text-align:center;font-size:12px;color:#cbd5e1;font-weight:700">ቀጥታ ጨዋታ እየተመለከቱ ነው</div></div>`;
 
+    // ካርቴላ ሳይዝ ለሚከታተል (View Live) Leave አይታይም
     let rightHtml = `
       <div class="right-panel">
         <div class="live-ball-box">
@@ -1308,7 +1325,7 @@ function renderGameLayout() {
         </div>
         ${controlsHtml}
         ${cardsListHtml}
-        <button type="button" class="leave-game-btn" onclick="leaveCurrentGame()">Leave</button>
+        ${isPlayerWithCards ? `<button type="button" class="leave-game-btn" onclick="leaveCurrentGame()">Leave</button>` : ''}
       </div>
     `;
 
@@ -1430,6 +1447,8 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
 
     if (autoMarkEnabled && selectedCards.length > 0 && !isViewLiveMode) {
       checkAutoWinIfEligible();
+    } else if (isGameRunning && !winnerDeclaredForRound && !pendingWinData) {
+      checkAbsentAutoOnPlayersWin();
     }
   }
 }
@@ -1724,6 +1743,40 @@ function checkAutoWinIfEligible() {
   }
 }
 
+// ጨዋታው ጀምሮ ሳያውቅ የወጣ ተጫዋች Auto ON ካለው ብቻውን ቢንጎ ይላል
+function checkAbsentAutoOnPlayersWin() {
+  if (!isGameRunning || winnerDeclaredForRound || pendingWinData || drawnBalls.length === 0) return;
+
+  // በእጅ ካርቴላ ከያዙት ውስጥ ያሉትን ካርቴላዎች እንለይ
+  const ownActiveCards = new Set(selectedCards);
+
+  const playerEntries = Object.values(activePlayersMap || {});
+  for (const p of playerEntries) {
+    if (!p || !p.autoMarkEnabled) continue;
+    const cList = Array.isArray(p.cardIds) ? p.cardIds : [];
+    const matchedCards = [];
+    const idxsMap = {};
+    let winBall = null;
+
+    for (const cId of cList) {
+      if (ownActiveCards.has(cId)) continue;
+      const match = getCompletedLineContainingLatestDrawnBall(cId, true);
+      if (match) {
+        matchedCards.push(cId);
+        idxsMap[cId] = match.idxs;
+        winBall = match.latestBall;
+      }
+    }
+
+    if (matchedCards.length > 0) {
+      winningIndicesPerCard = idxsMap;
+      winningBallNum = winBall;
+      handleWinners(matchedCards, p.username || '@player', false);
+      break;
+    }
+  }
+}
+
 function claimBingoForCard(cardId) {
   if (!isGameRunning || isViewLiveMode || selectedCards.length === 0 || winnerDeclaredForRound || pendingWinData) return;
   if (lockedCards[cardId]) return;
@@ -1741,7 +1794,7 @@ function claimBingoForCard(cardId) {
   }
 }
 
-async function handleWinners(winners) {
+async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=true) {
   if (winnerDeclaredForRound || pendingWinData) return;
   winnerDeclaredForRound = true;
   pendingWinData = winners.slice();
@@ -1756,7 +1809,7 @@ async function handleWinners(winners) {
   let totalPrizePerWinner = derashPerWinner + bonusPerWinner;
   let totalAwardedToMe = totalPrizePerWinner * winners.length;
 
-  let displayWinnerHandle = tgUsername || '@bot_player';
+  let displayWinnerHandle = overrideHandle || tgUsername || '@bot_player';
   winners.forEach(cId => {
     recordWinnerEntry(displayWinnerHandle, cId, totalPrizePerWinner, currentGameCode);
   });
@@ -1778,7 +1831,9 @@ async function handleWinners(winners) {
   }
 
   displaySharedWinnerModal(winInfoPayload);
-  updateBalance(Number(balance) + Number(totalAwardedToMe));
+  if (awardToCurrentUser) {
+    updateBalance(Number(balance) + Number(totalAwardedToMe));
+  }
 
   clearTimeout(roundEndResetTimer);
   roundEndResetTimer = setTimeout(async () => {
