@@ -2259,4 +2259,171 @@ function resetGame() {
   renderCardNumberGrid();
   updateUI();
 }
-</script></body></html>
+</script><script>
+/* SODO BINGO FIXES - ይህን ብሎክ በፋይልዎ መጨረሻ ላይ </body> ከመዝጋቱ በፊት ይለጥፉ */
+(function () {
+  const clean = s => String(s ?? '').replace(/[<>"'&`\\]/g, '');
+  const cleanId = s => String(s ?? '').replace(/[^\w\-]/g, '');
+
+  /* 1. የተጠቃሚ ስም ማጽዳት (XSS መከላከያ) */
+  const origNorm = normalizeUsername;
+  normalizeUsername = (raw, fb) => origNorm(String(raw || '').replace(/[^\w@]/g, ''), fb);
+
+  /* 2. የአድሚን ዝርዝር ከመታየቱ በፊት ማጽዳት */
+  const origRender = renderAdminRequests;
+  renderAdminRequests = function () {
+    const tx = r => ({ ...r, id: cleanId(r.id), fbKey: cleanId(r.fbKey || r.id), username: clean(r.username), refCode: clean(r.refCode), account: clean(r.account), time: clean(r.time) });
+    depositRequests = depositRequests.map(tx);
+    withdrawRequests = withdrawRequests.map(tx);
+    winnerHistory = winnerHistory.map(w => ({ ...w, winner: clean(w.winner), gameCode: clean(w.gameCode), time: clean(w.time), amount: clean(w.amount), cardId: Number(w.cardId) || 0 }));
+    return origRender();
+  };
+
+  /* 3. የአሸናፊ መስኮት ማጽዳት */
+  const origShow = displaySharedWinnerModal;
+  displaySharedWinnerModal = function (w) {
+    if (!w) return;
+    return origShow({
+      ...w,
+      signature: String(w.signature || ''),
+      winnerHandle: normalizeUsername(w.winnerHandle),
+      winners: (Array.isArray(w.winners) ? w.winners : []).map(x => (x && typeof x === 'object')
+        ? { cardId: Number(x.cardId) || 0, idxs: (Array.isArray(x.idxs) ? x.idxs : []).map(Number) }
+        : Number(x) || 0),
+      derashPerWinner: Number(w.derashPerWinner) || 0,
+      bonusPerWinner: Number(w.bonusPerWinner) || 0,
+      winningBall: Number(w.winningBall) || null
+    });
+  };
+
+  /* 4. Deposit/Withdraw የአድሚንን ሒሳብ በስህተት እንዳይነካ */
+  const markOther = (list, id) => {
+    const r = list.find(x => x.id === id || x.fbKey === id);
+    if (r && r.username !== tgUsername) r.uid = 'other_' + r.username;
+  };
+  const oa = approveDepositRequest;
+  approveDepositRequest = id => { markOther(depositRequests, id); return oa(id); };
+  const od = deleteWithdrawRequest;
+  deleteWithdrawRequest = id => { markOther(withdrawRequests, id); return od(id); };
+
+  /* 5. ካርቴላ በአንድ ጊዜ ሁለት ሰው እንዳይይዘው (atomic claim) */
+  async function fbClaim(path, data) {
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' },
+        body: JSON.stringify(data)
+      });
+      if (res.ok) return true;
+      if (res.status === 412) return false;
+      return null;
+    } catch (_) { return null; }
+  }
+  const busy = new Set();
+  const origClick = $('#grid').onclick;
+  $('#grid').onclick = async e => {
+    const btn = e.target.closest('button[data-no]');
+    const no = btn ? +btn.dataset.no : 0;
+    if (!no || isGameRunning || selectedCards.includes(no) || !hasFirebase()) return origClick(e);
+    if (busy.has(no)) return;
+    busy.add(no);
+    lastCardPickTs = Date.now();
+    try {
+      const ok = await fbClaim(`/sodo_bingo_room/cards/${no}`, { uid: uid, username: tgUsername });
+      if (ok === null) { showTakenToast('የኔትወርክ ችግር፣ እንደገና ይሞክሩ'); return; }
+      if (ok === false) {
+        const cur = await fbGet(`/sodo_bingo_room/cards/${no}`);
+        if (!cur || cur.uid !== uid) {
+          if (cur) allTakenCards[String(no)] = cur;
+          renderCardNumberGrid();
+          showTakenToast('ይህ ካርቴላ ተይዟል');
+          return;
+        }
+      }
+      lastCardPickTs = Date.now();
+      await origClick(e);
+      if (!selectedCards.includes(no)) await fbDelete(`/sodo_bingo_room/cards/${no}`);
+    } finally { busy.delete(no); }
+  };
+
+  /* 6. አሸናፊ: ሁለት ሰው በአንድ ቁጥር ቢያሸንፍ ሽልማቱ ይካፈላል፣ ጨዋታውን የለቀቀ (Leave) ተጫዋችም ይከፈለዋል */
+  handleWinners = async function (winners, overrideHandle = null, awardToCurrentUser = true) {
+    if (winnerDeclaredForRound || pendingWinData) return;
+    winnerDeclaredForRound = true;
+    pendingWinData = winners.slice();
+    clearInterval(gameInterval);
+    if (!awardToCurrentUser && stashedRoundCards.length && winners.every(c => stashedRoundCards.includes(c))) {
+      awardToCurrentUser = true;
+    }
+    playWinSound();
+
+    const myDerash = getDerashAmount();
+    const myBonus = Number(bonusAmount) || 0;
+    let derashPool = myDerash, bonusVal = myBonus, totalCards = winners.length;
+
+    if (awardToCurrentUser && hasFirebase() && currentGameCode) {
+      const claimPath = `/sodo_bingo_room/winclaims/${currentGameCode}`;
+      await fbSet(`${claimPath}/${uid}`, { cards: winners.length, ball: drawnBalls.length, derash: myDerash, bonus: myBonus, username: tgUsername });
+      await new Promise(r => setTimeout(r, 1500));
+      const claims = await fbGet(claimPath);
+      if (claims && typeof claims === 'object') {
+        const arr = Object.values(claims).filter(c => c && c.ball);
+        if (arr.length) {
+          const first = Math.min(...arr.map(c => c.ball));
+          const same = arr.filter(c => c.ball === first);
+          totalCards = Math.max(winners.length, same.reduce((s, c) => s + (Number(c.cards) || 0), 0));
+          derashPool = Math.max(myDerash, ...same.map(c => Number(c.derash) || 0));
+          bonusVal = Math.max(myBonus, ...same.map(c => Number(c.bonus) || 0));
+        }
+      }
+    }
+
+    const derashPerWinner = derashPool / totalCards;
+    const bonusPerWinner = bonusVal / totalCards;
+    const totalPrize = derashPerWinner + bonusPerWinner;
+    const handle = overrideHandle || tgUsername || '@bot_player';
+    winners.forEach(cId => recordWinnerEntry(handle, cId, totalPrize, currentGameCode));
+
+    const winInfoPayload = {
+      signature: `${currentGameCode || 'round'}_${drawnBalls.length}_${winners.join('-')}_${Date.now()}`,
+      winnerHandle: handle,
+      winners: winners.map(cId => ({ cardId: cId, idxs: winningIndicesPerCard[cId] || [] })),
+      derashPerWinner: derashPerWinner,
+      bonusPerWinner: bonusPerWinner,
+      winningBall: winningBallNum
+    };
+
+    bonusAmount = 0;
+    localStorage.setItem('sodo_game_bonus', '0');
+    if (hasFirebase()) {
+      await fbPatch('/sodo_bingo_room/game', { status: 'finished', bonus: 0, lastWinInfo: winInfoPayload });
+    }
+    displaySharedWinnerModal(winInfoPayload);
+    if (awardToCurrentUser) updateBalance(Number(balance) + totalPrize * winners.length);
+
+    clearTimeout(roundEndResetTimer);
+    roundEndResetTimer = setTimeout(async () => {
+      $('#winner-modal').hidden = true;
+      resetGame();
+      if (hasFirebase()) {
+        await fbDelete('/sodo_bingo_room/cards');
+        await fbDelete('/sodo_bingo_room/winclaims');
+        await fbSet('/sodo_bingo_room/game', {
+          status: 'idle', gameCode: '', countdownEnd: null, roundStart: null, pool: null,
+          bonus: 0, callIntervalSec: callIntervalSec, winnerDeclared: false, lastWinInfo: null
+        });
+      }
+    }, 3500);
+  };
+
+  /* 7. ቴሌግራም: ሲያንሸራትቱ በስህተት መተግበሪያው እንዳይዘጋ፣ ሲዘጋ ማረጋገጫ እንዲጠይቅ */
+  try {
+    const t = window.Telegram && window.Telegram.WebApp;
+    if (t) {
+      if (t.disableVerticalSwipes) t.disableVerticalSwipes();
+      if (t.enableClosingConfirmation) t.enableClosingConfirmation();
+    }
+  } catch (_) {}
+})();
+</script>
+</body></html>
