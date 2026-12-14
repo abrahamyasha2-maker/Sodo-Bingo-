@@ -39,13 +39,8 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
   animation: slowBonusBlink 1.8s ease-in-out infinite;
 }
 
-.view-live-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#162038;border:1px solid rgba(249,115,22,0.5);border-radius:9px;padding:6px 10px;margin-bottom:4px;flex-shrink:0}
-.view-live-banner-txt{font-size:11px;font-weight:800;color:#fde68a}
-.view-live-open-btn{background:linear-gradient(90deg,#f97316,#ea580c);color:#ffffff;border:0;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
-
 .view-live-page{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px}
 .view-live-page-top{display:flex;align-items:center;justify-content:space-between;background:#162038;border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:6px 10px;flex-shrink:0}
-.back-lobby-btn{background:#334155;color:#fff;border:0;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
 
 .main-layout{display:grid;grid-template-columns:132px 1fr;gap:6px;align-items:stretch;flex:1 1 auto;min-height:0;overflow:hidden}
 
@@ -197,10 +192,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 
 <section id="lobby" style="flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden">
   <div id="number-selection-container" hidden style="display:none">
-    <div id="view-live-banner" class="view-live-banner" hidden>
-      <span class="view-live-banner-txt">ጨዋታ እየተካሄደ ነው</span>
-      <button type="button" class="view-live-open-btn" onclick="openViewLivePage()">👁️ View Live</button>
-    </div>
     <p style="font-size:12px;color:#cbd5e1;font-weight:700;margin:2px 0 3px;text-align:center;flex-shrink:0">የካርቴላ ቁጥር ይምረጡ</p>
     <div id="grid" class="grid"></div>
     <div id="selected-cards-preview-container" style="flex-shrink:0;overflow-y:auto;margin-top:4px" hidden></div>
@@ -209,7 +200,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
   <div id="view-live-page" class="view-live-page" hidden style="display:none">
     <div class="view-live-page-top">
       <b style="font-size:12px;color:#fb923c">👁️ View Live</b>
-      <button type="button" class="back-lobby-btn" onclick="backFromViewLivePage()">← ወደ ምርጫ</button>
+      <span style="font-size:10.5px;color:#cbd5e1;font-weight:700">ካርቴላ አልተመረጠም</span>
     </div>
     <div id="view-live-board-host" style="flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column"></div>
   </div>
@@ -229,12 +220,12 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
   <div style="max-width:360px">
     <h3 style="margin:0 0 8px">የአስተዳዳሪ መቆጣጠሪያ</h3>
     <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
-      <button class="tab-btn active" id="tab-bonus" onclick="switchAdminTab('bonus')">Bonus & Point</button>
+      <button class="tab-btn active" id="tab-bonus" onclick="switchAdminTab('bonus')">Game & Bonus</button>
       <button class="tab-btn" id="tab-deposits" onclick="switchAdminTab('deposits')">Deposit</button>
       <button class="tab-btn" id="tab-withdraws" onclick="switchAdminTab('withdraws')">Withdraw</button>
       <button class="tab-btn" id="tab-winners" onclick="switchAdminTab('winners')">Winners</button>
     </div>
-    <div id="admin-req-list" style="max-height:250px;overflow-y:auto;margin-bottom:10px"></div>
+    <div id="admin-req-list" style="max-height:260px;overflow-y:auto;margin-bottom:10px"></div>
     <button class="btn btn-danger" onclick="$('#admin-modal').hidden=true" style="width:100%">ዝጋ</button>
   </div>
 </div>
@@ -245,7 +236,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:2px 5
 const ADMIN_TELEGRAM_IDS = ["9185291088"];
 const FIREBASE_DB_URL = "https://sodo-bingo-default-rtdb.firebaseio.com";
 
-const $=q=>document.querySelector(q),NC=600,MAX=4,STK=10,POINT_COST_PER_CARD=10;
+const $=q=>document.querySelector(q),NC=600,MAX=4,POINT_COST_PER_CARD=10;
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 let uid="",tgName="",tgUsername="",tgId="",balance=0,userPoints=0,selectedCards=[];
 let cardPaymentSource={};
@@ -268,15 +259,16 @@ let lastStepIndexProcessed = -1;
 let manualMarkedByCard = {};
 let lockedCards = {};
 let autoMarkEnabled = true;
-let isViewLivePageOpen = false;
 let isGameRunning = false;
 let isCountingDown = false;
 let timeLeft = 30;
 let lastCountdownTickSec = null;
-let winningIndicesPerCard = {};
+let winningLinesPerCard = {};
 let winningBallNum = null;
 let gameLayoutInitialized = false;
 let currentGameCode = "";
+let stakeAmount = 10;
+let requiredPatternLines = 1;
 let bonusAmount = 0;
 let pointsPerCard = 2;
 let callIntervalSec = 6;
@@ -479,7 +471,7 @@ function isPlayerInActiveGame() {
 }
 
 function isInsideLiveGame() {
-  return isGameRunning && (selectedCards.length > 0 || stashedRoundCards.length > 0 || isViewLivePageOpen);
+  return isGameRunning;
 }
 
 function canHearGameAudio() {
@@ -812,6 +804,8 @@ async function preloadRoomStateFirst() {
       }
       const g = roomData.game || null;
       if (g && typeof g.bonus === 'number') bonusAmount = g.bonus;
+      if (g && Number(g.stake) >= 1) stakeAmount = Number(g.stake);
+      if (g && [2, 3, 4, 5].includes(Number(g.patternLines))) requiredPatternLines = Number(g.patternLines);
       if (g && Number(g.pointsPerCard) >= 1) pointsPerCard = parseInt(g.pointsPerCard, 10);
       if (g && [4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
       const hasAnyCards = selectedCards.length > 0 || Object.keys(allTakenCards).length > 0;
@@ -837,6 +831,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   const savedBonus = parseFloat(localStorage.getItem('sodo_game_bonus'));
   if(!isNaN(savedBonus) && isFinite(savedBonus) && savedBonus > 0) {
     bonusAmount = Math.round(savedBonus * 100) / 100;
+  }
+  const savedStake = parseFloat(localStorage.getItem('sodo_stake_amount'));
+  if (!isNaN(savedStake) && isFinite(savedStake) && savedStake >= 1) {
+    stakeAmount = Math.round(savedStake * 100) / 100;
+  }
+  const savedLines = parseInt(localStorage.getItem('sodo_pattern_lines'), 10);
+  if ([2, 3, 4, 5].includes(savedLines)) {
+    requiredPatternLines = savedLines;
   }
   const savedPtsPerCard = parseInt(localStorage.getItem('sodo_points_per_card'), 10);
   if (!isNaN(savedPtsPerCard) && savedPtsPerCard >= 1) {
@@ -903,15 +905,26 @@ function switchAdminTab(tab){
   renderAdminRequests();
 }
 
-function saveAdminBonusAndSpeed(){
+function saveAdminGameSettings(){
   if (!isCurrentUserAdmin()) return;
-  const val = parseFloat($('#admin-bonus-input').value);
+  const stakeVal = parseFloat($('#admin-stake-input').value);
+  const linesVal = parseInt($('#admin-pattern-lines-select').value, 10);
+  const bonusVal = parseFloat($('#admin-bonus-input').value);
   const ptsVal = parseInt($('#admin-pts-per-card-input').value, 10);
   const speedVal = parseInt($('#admin-speed-select').value, 10);
-  if(isNaN(val) || val < 0) return showTakenToast('ትክክለኛ የቦነስ መጠን ያስገቡ');
-  if(isNaN(ptsVal) || ptsVal < 1) return showTakenToast('Point ከ 1 ወይም በላይ መሆን አለበት');
 
-  bonusAmount = Math.round(val * 100) / 100;
+  if (isNaN(stakeVal) || stakeVal < 1) return showTakenToast('መደብ ከ 1 ወይም በላይ መሆን አለበት');
+  if (![2, 3, 4, 5].includes(linesVal)) return showTakenToast('Pattern line 2, 3, 4 ወይም 5 ይምረጡ');
+  if (isNaN(bonusVal) || bonusVal < 0) return showTakenToast('ትክክለኛ የቦነስ መጠን ያስገቡ');
+  if (isNaN(ptsVal) || ptsVal < 1) return showTakenToast('Point ከ 1 ወይም በላይ መሆን አለበት');
+
+  stakeAmount = Math.round(stakeVal * 100) / 100;
+  localStorage.setItem('sodo_stake_amount', String(stakeAmount));
+
+  requiredPatternLines = linesVal;
+  localStorage.setItem('sodo_pattern_lines', String(requiredPatternLines));
+
+  bonusAmount = Math.round(bonusVal * 100) / 100;
   localStorage.setItem('sodo_game_bonus', String(bonusAmount));
 
   pointsPerCard = ptsVal;
@@ -924,6 +937,8 @@ function saveAdminBonusAndSpeed(){
 
   if (hasFirebase()) {
     fbPatch('/sodo_bingo_room/game', {
+      stake: stakeAmount,
+      patternLines: requiredPatternLines,
       bonus: bonusAmount,
       pointsPerCard: pointsPerCard,
       callIntervalSec: callIntervalSec
@@ -931,7 +946,7 @@ function saveAdminBonusAndSpeed(){
   }
 
   updateUI();
-  showTakenToast(`ተቀይሯል (Point/ካርቴላ: ${pointsPerCard}, ${callIntervalSec}s)`);
+  showTakenToast(`ተቀይሯል (መደብ: ${stakeAmount}, Line: ${requiredPatternLines})`);
 }
 
 async function addManualDepositRequest() {
@@ -1080,19 +1095,28 @@ function renderAdminRequests(){
   if(adminTab === 'bonus') {
     list.innerHTML = `
       <div class="admin-req-box">
-        <b>የአሁኑ Bonus:</b> ${bonusAmount > 0 ? `Bonus ${bonusAmount}+` : 'አልተቀመጠም'}<br>
-        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:6px;margin-bottom:8px" value="${bonusAmount}" placeholder="የ Bonus መጠን (ምሳሌ: 1000)">
+        <b>የጨዋታ መደብ (Stake / ባሌ):</b><br>
+        <input type="number" id="admin-stake-input" class="input-field" style="margin-top:5px;margin-bottom:7px" min="1" value="${stakeAmount}" placeholder="መደብ (ምሳሌ: 20)">
+        <b>Pattern Line (አስፈላጊ የመስመር ብዛት):</b><br>
+        <select id="admin-pattern-lines-select" class="input-field" style="margin-top:5px;margin-bottom:7px">
+          <option value="2" ${requiredPatternLines===2?'selected':''}>2 Lines</option>
+          <option value="3" ${requiredPatternLines===3?'selected':''}>3 Lines</option>
+          <option value="4" ${requiredPatternLines===4?'selected':''}>4 Lines</option>
+          <option value="5" ${requiredPatternLines===5?'selected':''}>5 Lines</option>
+        </select>
+        <b>የ Bonus መጠን:</b> ${bonusAmount > 0 ? `Bonus ${bonusAmount}+` : 'የለም'}<br>
+        <input type="number" id="admin-bonus-input" class="input-field" style="margin-top:5px;margin-bottom:7px" value="${bonusAmount}" placeholder="የ Bonus መጠን (ምሳሌ: 1000)">
         <b>Point በካርቴላ (1 ወይም ከዚያ በላይ):</b><br>
-        <input type="number" id="admin-pts-per-card-input" class="input-field" style="margin-top:6px;margin-bottom:8px" min="1" value="${pointsPerCard}" placeholder="Point per card (1+)">
+        <input type="number" id="admin-pts-per-card-input" class="input-field" style="margin-top:5px;margin-bottom:7px" min="1" value="${pointsPerCard}" placeholder="Point per card (1+)">
         <b>የቁጥር ጥሪ ፍጥነት (ሰከንድ):</b><br>
-        <select id="admin-speed-select" class="input-field" style="margin-top:6px;margin-bottom:8px">
+        <select id="admin-speed-select" class="input-field" style="margin-top:5px;margin-bottom:8px">
           <option value="4" ${callIntervalSec===4?'selected':''}>4 ሰከንድ</option>
           <option value="5" ${callIntervalSec===5?'selected':''}>5 ሰከንድ</option>
           <option value="6" ${callIntervalSec===6?'selected':''}>6 ሰከንድ</option>
           <option value="7" ${callIntervalSec===7?'selected':''}>7 ሰከንድ</option>
           <option value="8" ${callIntervalSec===8?'selected':''}>8 ሰከንድ</option>
         </select>
-        <button class="btn" style="width:100%" onclick="saveAdminBonusAndSpeed()">አስቀምጥ</button>
+        <button class="btn" style="width:100%" onclick="saveAdminGameSettings()">አስቀምጥ</button>
       </div>
     `;
   } else if (adminTab === 'deposits') {
@@ -1206,7 +1230,7 @@ $('#grid').onclick = async e => {
         updatePoints(nextPts);
       } else {
         updatePoints(nextPts);
-        updateBalance(Number(balance) + STK);
+        updateBalance(Number(balance) + stakeAmount);
       }
 
       delete allTakenCards[String(no)];
@@ -1229,8 +1253,8 @@ $('#grid').onclick = async e => {
       }
 
       let nextPts = userPoints;
-      if (balance >= STK) {
-        updateBalance(Number(balance) - STK);
+      if (balance >= stakeAmount) {
+        updateBalance(Number(balance) - stakeAmount);
         cardPaymentSource[no] = 'balance';
       } else if (userPoints >= POINT_COST_PER_CARD) {
         nextPts = Math.max(0, userPoints - POINT_COST_PER_CARD);
@@ -1280,6 +1304,8 @@ $('#grid').onclick = async e => {
           countdownEnd: null,
           roundStart: null,
           pool: null,
+          stake: stakeAmount,
+          patternLines: requiredPatternLines,
           bonus: bonusAmount,
           pointsPerCard: pointsPerCard,
           callIntervalSec: callIntervalSec,
@@ -1308,6 +1334,8 @@ $('#grid').onclick = async e => {
           countdownEnd: sharedDeadline,
           roundStart: null,
           pool: sharedPool,
+          stake: stakeAmount,
+          patternLines: requiredPatternLines,
           bonus: bonusAmount,
           pointsPerCard: pointsPerCard,
           callIntervalSec: callIntervalSec,
@@ -1409,6 +1437,8 @@ function startCountdown() {
       $('#st-timer').textContent = '0s';
       if (selectedCards.length > 0) {
         beginAutoGame();
+      } else {
+        enterRoundAsUnselectedSpectator();
       }
       return;
     }
@@ -1416,12 +1446,24 @@ function startCountdown() {
   }, 250);
 }
 
+function enterRoundAsUnselectedSpectator() {
+  if (isGameRunning) return;
+  isGameRunning = true;
+  if (!currentGameCode) currentGameCode = generateGameCode();
+  if (!roundStartTimestamp) roundStartTimestamp = Date.now();
+  if (!Array.isArray(serverPoolOrder) || serverPoolOrder.length !== 75) {
+    serverPoolOrder = buildShuffledPool();
+  }
+  gameLayoutInitialized = false;
+  updateUI();
+}
+
 function getDerashAmount() {
   const activeCardCount = Object.values(allTakenCards || {}).filter(info => info && (info.uid || info.username)).length;
   const totalCardsInRound = hasFirebase()
     ? Math.max(activeCardCount, selectedCards.length, stashedRoundCards.length)
     : Math.max(selectedCards.length, stashedRoundCards.length);
-  let totalRev = totalCardsInRound * STK;
+  let totalRev = totalCardsInRound * stakeAmount;
   let adminCut = totalRev * 0.2;
   return Math.max(0, totalRev - adminCut);
 }
@@ -1453,8 +1495,7 @@ function getActivePlayersCount() {
 }
 
 function canSeeLiveOrGameWinner() {
-  if (!isGameRunning) return false;
-  return isPlayerInActiveGame() || isViewLivePageOpen;
+  return isGameRunning;
 }
 
 function isCellMarkedForPlayer(cardId, val) {
@@ -1467,7 +1508,7 @@ function isCellMarkedForPlayer(cardId, val) {
 }
 
 function toggleManualCell(cardId, val) {
-  if (!isGameRunning || isViewLivePageOpen || selectedCards.length === 0 || val === "FREE") return;
+  if (!isGameRunning || selectedCards.length === 0 || val === "FREE") return;
   if (lockedCards[cardId]) return;
   if (autoMarkEnabled) return;
 
@@ -1488,27 +1529,6 @@ function toggleManualCell(cardId, val) {
     }
   });
 
-  updateUI();
-}
-
-function openViewLivePage() {
-  ensureAudioContext();
-  if (!isGameRunning) return;
-  isViewLivePageOpen = true;
-  gameLayoutInitialized = false;
-  updateUI();
-  if (drawnBalls.length > 0 && canHearGameAudio()) {
-    const latest = drawnBalls[drawnBalls.length - 1];
-    if (lastAnnouncedBall !== latest) {
-      lastAnnouncedBall = latest;
-      playBallSound(latest);
-    }
-  }
-}
-
-function backFromViewLivePage() {
-  isViewLivePageOpen = false;
-  gameLayoutInitialized = false;
   updateUI();
 }
 
@@ -1539,12 +1559,12 @@ function updateUI() {
   let derash = getDerashAmount();
 
   $('#st-players').textContent = playerCount;
-  $('#stake-display').textContent = STK;
+  $('#stake-display').textContent = stakeAmount;
   $('#u-points').textContent = userPoints;
 
   const bonusBadge = $('#lobby-bonus-badge');
   if (bonusBadge) {
-    if (!isGameRunning && !isInsideLiveGame() && bonusAmount > 0) {
+    if (!isGameRunning && bonusAmount > 0) {
       bonusBadge.hidden = false;
       bonusBadge.textContent = `Bonus ${bonusAmount}+`;
     } else {
@@ -1570,7 +1590,7 @@ function renderLobbyPreview() {
   const container = $('#selected-cards-preview-container');
   if(!container) return;
 
-  if(isPlayerInActiveGame() || selectedCards.length === 0) {
+  if(isGameRunning || selectedCards.length === 0) {
     renderedPreviewKey = "";
     container.innerHTML = '';
     container.hidden = true;
@@ -1670,7 +1690,7 @@ function buildBoardMarkup(isPlayerWithCards) {
 
   const cardsListHtml = isPlayerWithCards
     ? `<div class="scrollable-cards-container" id="live-scrollable-cards">${cardsHtml}</div>`
-    : `<div class="scrollable-cards-container" id="live-scrollable-cards"><div style="background:var(--card);border-radius:10px;padding:12px;text-align:center;font-size:12px;color:#cbd5e1;font-weight:700">ቀጥታ ጨዋታ እየተመለከቱ ነው</div></div>`;
+    : `<div class="scrollable-cards-container" id="live-scrollable-cards"><div style="background:var(--card);border-radius:10px;padding:12px;text-align:center;font-size:12px;color:#cbd5e1;font-weight:700">ቀጥታ ጨዋታ በ View Live እየተመለከቱ ነው</div></div>`;
 
   let rightHtml = `
     <div class="right-panel">
@@ -1691,14 +1711,11 @@ function renderGameLayout() {
   const gameContainer = $('#active-game-area');
   const livePage = $('#view-live-page');
   const liveHost = $('#view-live-board-host');
-  const liveBanner = $('#view-live-banner');
   const numSel = $('#number-selection-container');
 
   if (!isGameRunning) {
-    isViewLivePageOpen = false;
     if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
     if (liveHost) liveHost.innerHTML = '';
-    if (liveBanner) liveBanner.hidden = true;
     gameContainer.style.display = 'none';
     gameContainer.innerHTML = '';
     numSel.hidden = false;
@@ -1707,46 +1724,33 @@ function renderGameLayout() {
     return;
   }
 
-  if (selectedCards.length === 0) {
+  const hasCardsForGame = selectedCards.length > 0;
+
+  if (!hasCardsForGame) {
     gameContainer.style.display = 'none';
     gameContainer.innerHTML = '';
-    if (isViewLivePageOpen) {
-      numSel.hidden = true;
-      numSel.style.display = 'none';
-      if (liveBanner) liveBanner.hidden = true;
-      if (livePage) {
-        livePage.hidden = false;
-        livePage.style.display = 'flex';
-      }
-      if (!gameLayoutInitialized && liveHost) {
-        liveHost.innerHTML = buildBoardMarkup(false);
-        gameLayoutInitialized = true;
-        syncControlButtonsUI();
-      }
-    } else {
-      if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
-      if (liveHost) liveHost.innerHTML = '';
-      numSel.hidden = false;
-      numSel.style.display = 'flex';
-      if (liveBanner) liveBanner.hidden = false;
-      gameLayoutInitialized = false;
+    numSel.hidden = true;
+    numSel.style.display = 'none';
+    if (livePage) {
+      livePage.hidden = false;
+      livePage.style.display = 'flex';
     }
-    return;
-  }
-
-  if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
-  if (liveHost) liveHost.innerHTML = '';
-  if (liveBanner) liveBanner.hidden = true;
-  numSel.hidden = true;
-  numSel.style.display = 'none';
-  gameContainer.style.display = 'flex';
-
-  const isPlayerWithCards = selectedCards.length > 0 && !isViewLivePageOpen;
-
-  if(!gameLayoutInitialized) {
-    gameContainer.innerHTML = buildBoardMarkup(isPlayerWithCards);
-    gameLayoutInitialized = true;
-    syncControlButtonsUI();
+    if (!gameLayoutInitialized && liveHost) {
+      liveHost.innerHTML = buildBoardMarkup(false);
+      gameLayoutInitialized = true;
+      syncControlButtonsUI();
+    }
+  } else {
+    if (livePage) { livePage.hidden = true; livePage.style.display = 'none'; }
+    if (liveHost) liveHost.innerHTML = '';
+    numSel.hidden = true;
+    numSel.style.display = 'none';
+    gameContainer.style.display = 'flex';
+    if (!gameLayoutInitialized) {
+      gameContainer.innerHTML = buildBoardMarkup(true);
+      gameLayoutInitialized = true;
+      syncControlButtonsUI();
+    }
   }
 
   let latestBall = drawnBalls.length > 0 ? drawnBalls[drawnBalls.length - 1] : null;
@@ -1770,7 +1774,8 @@ function renderGameLayout() {
     let cardBox = document.querySelector(`#live-scrollable-cards [data-card-id="${cId}"]`);
     if(!cardBox) return;
     let nums = getCardNumbers(cId);
-    let winningIndices = winningIndicesPerCard[cId] || [];
+    let winLines = winningLinesPerCard[cId] || [];
+    let winningIndices = winLines.flat();
     let isLocked = !!lockedCards[cId];
 
     nums.forEach((n, idx) => {
@@ -1820,6 +1825,8 @@ async function refreshBoardAndSync() {
         roundStartTimestamp = Number(g.roundStart);
         if (Array.isArray(g.pool) && g.pool.length === 75) serverPoolOrder = g.pool.slice();
         if (typeof g.bonus === 'number') bonusAmount = g.bonus;
+        if (Number(g.stake) >= 1) stakeAmount = Number(g.stake);
+        if ([2, 3, 4, 5].includes(Number(g.patternLines))) requiredPatternLines = Number(g.patternLines);
         if (Number(g.pointsPerCard) >= 1) pointsPerCard = parseInt(g.pointsPerCard, 10);
         if ([4, 5, 6, 7, 8].includes(Number(g.callIntervalSec))) callIntervalSec = Number(g.callIntervalSec);
         syncDrawnBallsFromServerClock(false);
@@ -1834,7 +1841,6 @@ async function leaveCurrentGame() {
     stashedRoundCards = selectedCards.slice();
     selectedCards = [];
   }
-  isViewLivePageOpen = false;
   gameLayoutInitialized = false;
   updateUI();
 }
@@ -1864,7 +1870,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
     lastStepIndexProcessed = currentStepIdx;
     updateUI();
 
-    if (autoMarkEnabled && selectedCards.length > 0 && !isViewLivePageOpen) {
+    if (autoMarkEnabled && selectedCards.length > 0) {
       checkAutoWinIfEligible();
     } else if (isGameRunning && !winnerDeclaredForRound && !pendingWinData) {
       checkAbsentAutoOnPlayersWin();
@@ -1883,6 +1889,8 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
           countdownEnd: null,
           roundStart: null,
           pool: null,
+          stake: stakeAmount,
+          patternLines: requiredPatternLines,
           bonus: 0,
           pointsPerCard: pointsPerCard,
           callIntervalSec: callIntervalSec,
@@ -1914,6 +1922,8 @@ async function beginAutoGame() {
       gameCode: currentGameCode,
       roundStart: nowTs,
       pool: sharedPool,
+      stake: stakeAmount,
+      patternLines: requiredPatternLines,
       bonus: bonusAmount,
       pointsPerCard: pointsPerCard,
       callIntervalSec: callIntervalSec,
@@ -1936,6 +1946,12 @@ function startSynchronizedRoundFromServer(gameState) {
   if (typeof gameState.bonus === 'number') {
     bonusAmount = gameState.bonus;
   }
+  if (Number(gameState.stake) >= 1) {
+    stakeAmount = Number(gameState.stake);
+  }
+  if ([2, 3, 4, 5].includes(Number(gameState.patternLines))) {
+    requiredPatternLines = Number(gameState.patternLines);
+  }
   if (Number(gameState.pointsPerCard) >= 1) {
     pointsPerCard = parseInt(gameState.pointsPerCard, 10);
   }
@@ -1957,7 +1973,7 @@ function startBallTickerLoop() {
   localCountdownDeadline = null;
   manualMarkedByCard = {};
   lockedCards = {};
-  winningIndicesPerCard = {};
+  winningLinesPerCard = {};
   winningBallNum = null;
   gameLayoutInitialized = false;
   lastAnnouncedBall = null;
@@ -2096,6 +2112,12 @@ function startMultiplayerSync() {
     if (g && typeof g.bonus === 'number') {
       bonusAmount = g.bonus;
     }
+    if (g && Number(g.stake) >= 1) {
+      stakeAmount = Number(g.stake);
+    }
+    if (g && [2, 3, 4, 5].includes(Number(g.patternLines))) {
+      requiredPatternLines = Number(g.patternLines);
+    }
     if (g && Number(g.pointsPerCard) >= 1) {
       pointsPerCard = parseInt(g.pointsPerCard, 10);
     }
@@ -2136,8 +2158,9 @@ function startMultiplayerSync() {
       isCountingDown = true;
       if (!countdownInterval) startCountdown();
       const rawRem = Math.ceil((localCountdownDeadline - Date.now()) / 1000);
-      if (rawRem <= 0 && selectedCards.length > 0) {
-        beginAutoGame();
+      if (rawRem <= 0) {
+        if (selectedCards.length > 0) beginAutoGame();
+        else enterRoundAsUnselectedSpectator();
       } else {
         handleCountdownTick(Math.max(1, rawRem));
       }
@@ -2167,10 +2190,11 @@ function startMultiplayerSync() {
   syncTimer = setInterval(poll, 1000);
 }
 
-function getCompletedLineContainingLatestDrawnBall(cardId, useAutoRule) {
+function getCompletedPatternLinesContainingLatestBall(cardId, useAutoRule) {
   if (drawnBalls.length === 0) return null;
   const latestBall = drawnBalls[drawnBalls.length - 1];
   const nums = getCardNumbers(cardId);
+  const neededCount = [2, 3, 4, 5].includes(requiredPatternLines) ? requiredPatternLines : 1;
 
   const isCellActive = (val) => {
     if (val === "FREE") return true;
@@ -2184,29 +2208,29 @@ function getCompletedLineContainingLatestDrawnBall(cardId, useAutoRule) {
     [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
   ];
 
-  for (const line of lines) {
-    const lineHasLatestBall = line.some(idx => nums[idx] === latestBall);
-    if (!lineHasLatestBall) continue;
-    if (line.every(idx => isCellActive(nums[idx]))) {
-      return { idxs: line, latestBall: latestBall };
-    }
-  }
-  return null;
+  const completedLines = lines.filter(line => line.every(idx => isCellActive(nums[idx])));
+  if (completedLines.length < neededCount) return null;
+
+  const latestInAnyCompleted = completedLines.some(line => line.some(idx => nums[idx] === latestBall));
+  if (!latestInAnyCompleted) return null;
+
+  const mergedIndices = Array.from(new Set(completedLines.flat()));
+  return { lines: completedLines, idxs: mergedIndices, latestBall: latestBall };
 }
 
 function checkAutoWinIfEligible() {
-  if (!isGameRunning || isViewLivePageOpen || selectedCards.length === 0 || !autoMarkEnabled || winnerDeclaredForRound || pendingWinData) return;
+  if (!isGameRunning || selectedCards.length === 0 || !autoMarkEnabled || winnerDeclaredForRound || pendingWinData) return;
 
   const winCards = [];
-  winningIndicesPerCard = {};
+  winningLinesPerCard = {};
   let winBall = null;
 
   selectedCards.forEach(cId => {
     if (lockedCards[cId]) return;
-    const match = getCompletedLineContainingLatestDrawnBall(cId, true);
+    const match = getCompletedPatternLinesContainingLatestBall(cId, true);
     if (match) {
       winCards.push(cId);
-      winningIndicesPerCard[cId] = match.idxs;
+      winningLinesPerCard[cId] = match.lines;
       winBall = match.latestBall;
     }
   });
@@ -2228,21 +2252,21 @@ function checkAbsentAutoOnPlayersWin() {
     if (!p || !p.autoMarkEnabled) continue;
     const cList = Array.isArray(p.cardIds) ? p.cardIds : [];
     const matchedCards = [];
-    const idxsMap = {};
+    const linesMap = {};
     let winBall = null;
 
     for (const cId of cList) {
       if (ownActiveCards.has(cId)) continue;
-      const match = getCompletedLineContainingLatestDrawnBall(cId, true);
+      const match = getCompletedPatternLinesContainingLatestBall(cId, true);
       if (match) {
         matchedCards.push(cId);
-        idxsMap[cId] = match.idxs;
+        linesMap[cId] = match.lines;
         winBall = match.latestBall;
       }
     }
 
     if (matchedCards.length > 0) {
-      winningIndicesPerCard = idxsMap;
+      winningLinesPerCard = linesMap;
       winningBallNum = winBall;
       handleWinners(matchedCards, p.username || '@player', false);
       break;
@@ -2251,12 +2275,12 @@ function checkAbsentAutoOnPlayersWin() {
 }
 
 function claimBingoForCard(cardId) {
-  if (!isGameRunning || isViewLivePageOpen || selectedCards.length === 0 || winnerDeclaredForRound || pendingWinData) return;
+  if (!isGameRunning || selectedCards.length === 0 || winnerDeclaredForRound || pendingWinData) return;
   if (lockedCards[cardId]) return;
 
-  const match = getCompletedLineContainingLatestDrawnBall(cardId, false);
+  const match = getCompletedPatternLinesContainingLatestBall(cardId, false);
   if (match) {
-    winningIndicesPerCard = { [cardId]: match.idxs };
+    winningLinesPerCard = { [cardId]: match.lines };
     winningBallNum = match.latestBall;
     updateUI();
     handleWinners([cardId]);
@@ -2290,7 +2314,10 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
   const winInfoPayload = {
     signature: `${currentGameCode || 'round'}_${drawnBalls.length}_${winners.join('-')}_${Date.now()}`,
     winnerHandle: displayWinnerHandle,
-    winners: winners.map(cId => ({ cardId: cId, idxs: winningIndicesPerCard[cId] || [] })),
+    winners: winners.map(cId => ({
+      cardId: cId,
+      idxs: Array.from(new Set((winningLinesPerCard[cId] || []).flat()))
+    })),
     derashPerWinner: derashPerWinner,
     bonusPerWinner: bonusPerWinner,
     winningBall: winningBallNum
@@ -2324,6 +2351,8 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
         countdownEnd: null,
         roundStart: null,
         pool: null,
+        stake: stakeAmount,
+        patternLines: requiredPatternLines,
         bonus: 0,
         pointsPerCard: pointsPerCard,
         callIntervalSec: callIntervalSec,
@@ -2341,7 +2370,6 @@ function resetGame() {
   countdownInterval = null;
   isGameRunning = false;
   isCountingDown = false;
-  isViewLivePageOpen = false;
   lastCountdownTickSec = null;
   winnerDeclaredForRound = false;
   pendingWinData = null;
@@ -2358,7 +2386,7 @@ function resetGame() {
   manualMarkedByCard = {};
   lockedCards = {};
   lastAnnouncedBall = null;
-  winningIndicesPerCard = {};
+  winningLinesPerCard = {};
   winningBallNum = null;
   currentGameCode = "";
   roundStartTimestamp = null;
@@ -2371,3 +2399,4 @@ function resetGame() {
   updateUI();
 }
 </script></body></html>
+p
