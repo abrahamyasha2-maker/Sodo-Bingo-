@@ -534,8 +534,9 @@ function ensureAudioContext() {
   } catch (_) { return null; }
 }
 
+// ካርቴላ ለመረጠ ተጫዋች ብቻ ነው የጨዋታ ድምፅ የሚሰማው፤ ካርቴላ ላልመረጡት ድምፅ አይጠራም።
 function canHearGameAudio() {
-  return soundEnabled && isGameRunning && currentScreen === 'live';
+  return soundEnabled && isGameRunning && currentScreen === 'live' && selectedCards.length > 0 && !isWatchLiveMode;
 }
 
 function syncControlButtonsUI() {
@@ -603,7 +604,7 @@ function toggleAutoMark() {
 }
 
 function playCountdownTickTone() {
-  if (!soundEnabled || isGameRunning) return;
+  if (!soundEnabled || isGameRunning || selectedCards.length === 0) return;
   const ctx = ensureAudioContext();
   if (!ctx) return;
   try {
@@ -639,6 +640,7 @@ function getAmharicSpeechText(n) {
 }
 
 function speakAmharicFallback(text) {
+  if (!canHearGameAudio()) return;
   try {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -848,7 +850,6 @@ window.addEventListener('touchend', () => { clearTimeout(pressTimer); });
 window.addEventListener('click', () => { if (canHearGameAudio()) ensureAudioContext(); }, { passive: true });
 
 function onStakeCardClick() {
-  ensureAudioContext();
   if (isGameRunning) {
     showTopAlert('እባክዎ ይህ ጨዋታ እስኪጨርስ ይጠብቁ!');
     return;
@@ -870,19 +871,11 @@ function returnToStakeScreen() {
 }
 
 function openWatchLivePage() {
-  ensureAudioContext();
   if (!isGameRunning) return;
   isWatchLiveMode = true;
   currentScreen = 'live';
   gameLayoutInitialized = false;
   updateUI();
-  if (drawnBalls.length > 0 && canHearGameAudio()) {
-    const latest = drawnBalls[drawnBalls.length - 1];
-    if (lastAnnouncedBall !== latest) {
-      lastAnnouncedBall = latest;
-      playBallSound(latest);
-    }
-  }
 }
 
 function exitLiveToStakeScreen() {
@@ -1311,7 +1304,6 @@ $('#grid').onclick = async e => {
     updateUI();
     return;
   }
-  ensureAudioContext();
   const btn = e.target.closest('button[data-no]');
   if(!btn) return;
   const no = +btn.dataset.no;
@@ -1582,6 +1574,7 @@ function startCountdown() {
   }, 250);
 }
 
+// 30s ሲያልቅ ካርቴላ ያልመረጡትም ጨዋታውን ለመከታተል እንዲችሉ ጨዋታውን ይጀምራል (ድምፅ ግን አይጠራም)
 function enterRoundAsUnselectedSpectator() {
   if (isGameRunning) return;
   if (!currentGameCode) currentGameCode = generateGameCode();
@@ -1847,11 +1840,7 @@ function buildBoardMarkup(isPlayerWithCards) {
       <button type="button" id="auto-mark-btn" class="toggle-pill-btn" onclick="toggleAutoMark()">Auto ON</button>
       <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
     </div>
-  ` : `
-    <div class="controls-below-history">
-      <button type="button" id="sound-toggle-btn" class="toggle-pill-btn" onclick="toggleSound()">Mute</button>
-    </div>
-  `;
+  ` : '';
 
   const cardsListHtml = isPlayerWithCards
     ? `<div class="scrollable-cards-container" id="live-scrollable-cards">${cardsHtml}</div>`
@@ -1989,8 +1978,8 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
         drawnBalls.push(ball);
       }
       if (idx === currentStepIdx && shouldAnnounce && typeof ball !== 'undefined' && ball !== lastAnnouncedBall) {
+        lastAnnouncedBall = ball;
         if (canHearGameAudio()) {
-          lastAnnouncedBall = ball;
           playBallSound(ball);
         }
       }
@@ -2068,7 +2057,6 @@ async function beginAutoGame() {
 
 function startSynchronizedRoundFromServer(gameState) {
   if (isGameRunning) return;
-  if (canHearGameAudio()) ensureAudioContext();
   currentGameCode = gameState.gameCode || generateGameCode();
   serverPoolOrder = Array.isArray(gameState.pool) && gameState.pool.length === 75 ? gameState.pool.slice() : buildShuffledPool();
   roundStartTimestamp = Number(gameState.roundStart) || Date.now();
@@ -2087,6 +2075,7 @@ function startSynchronizedRoundFromServer(gameState) {
   if ([4, 5, 6, 7, 8].includes(Number(gameState.callIntervalSec))) {
     callIntervalSec = Number(gameState.callIntervalSec);
   }
+  if (canHearGameAudio()) ensureAudioContext();
   startBallTickerLoop(false);
   syncDrawnBallsFromServerClock(false);
 }
