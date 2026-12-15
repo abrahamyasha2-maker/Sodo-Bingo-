@@ -31,7 +31,7 @@ main{position:relative;max-width:480px;height:100vh;min-height:100vh;margin:0 au
 .top-alert-banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:calc(100% - 28px);max-width:440px;background:linear-gradient(135deg,#ff3b30,#b91c1c);color:#ffffff;border:1.5px solid #fecaca;border-radius:11px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:900;z-index:150;box-shadow:0 8px 22px rgba(185,28,28,0.65)}
 .top-alert-close{background:rgba(0,0,0,0.25);border:0;color:#fff;font-size:14px;font-weight:900;cursor:pointer;border-radius:6px;padding:2px 6px}
 
-/* የሚያምር 1s የሽግግር Loading Overlay */
+/* የሚያምር 1.5s የሽግግር Loading Overlay (ከመጀመሪያ ጀምሮ ገጽ ሲከፈትም ይታያል) */
 .transition-loader-overlay{
   position:fixed;inset:0;z-index:200;
   background:linear-gradient(180deg,#064848 0%,#032828 100%);
@@ -39,19 +39,19 @@ main{position:relative;max-width:480px;height:100vh;min-height:100vh;margin:0 au
   padding:20px;box-sizing:border-box;
 }
 .transition-loader-spinner{
-  width:46px;height:46px;border-radius:50%;
+  width:48px;height:48px;border-radius:50%;
   border:4px solid rgba(153,246,228,0.22);
   border-top-color:#facc15;border-right-color:#2dd4bf;
   animation:spinSmooth 0.75s linear infinite;
 }
 .transition-loader-bar{
-  width:190px;height:5px;border-radius:999px;
+  width:200px;height:6px;border-radius:999px;
   background:rgba(255,255,255,0.14);overflow:hidden;position:relative;
 }
 .transition-loader-bar::after{
   content:"";position:absolute;top:0;left:-45%;width:45%;height:100%;
   background:linear-gradient(90deg,transparent,#fde047,#2dd4bf,transparent);
-  animation:barSweep 0.9s ease-in-out infinite;
+  animation:barSweep 0.95s ease-in-out infinite;
 }
 .transition-loader-label{
   font-size:13px;font-weight:800;color:#e2e8f0;letter-spacing:0.3px;
@@ -91,7 +91,7 @@ main{position:relative;max-width:480px;height:100vh;min-height:100vh;margin:0 au
 .back-to-stake-btn{background:#0284c7;color:#ffffff;border:1px solid #7dd3fc;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit}
 .bonus-pill{background:#2563eb;border:1px solid #bae6fd;color:#ffffff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:900}
 
-/* ሲሸብልል በጭራሽ እንዳይጠፋ እና በጣም በጥራት እንዲታይ የተስተካከለ Grid (10 columns crisp like video) */
+/* ሲሸብልል በጭራሽ እንዳይጠፋ እና በጣም በጥራት እንዲታይ የተስተካከለ Grid */
 .grid{
   flex:1 1 56%;min-height:150px;
   display:grid;grid-template-columns:repeat(10,1fr);gap:3px;
@@ -190,12 +190,25 @@ main{position:relative;max-width:480px;height:100vh;min-height:100vh;margin:0 au
 .card-locked-x{font-size:48px;font-weight:900;color:#ff4d4d;line-height:1}
 .card-locked-txt{font-size:11.5px;font-weight:900;color:#fecaca;margin-top:2px}
 
-.winning-line-gold{background:#16a34a!important;color:#ffffff!important}
-@keyframes winningBallOnlyBlink{
-  0%,49%{background:#9333ea;color:#ffffff}
-  50%,100%{background:#16a34a;color:#ffffff}
+/* Bingo ሲሆን የሰራበት መስመር በጣም ደማቅ፣ ያልሰራበት ደብዘዝ የሚል */
+.winning-line-gold{
+  background:#16a34a!important;color:#ffffff!important;
+  opacity:1!important;font-weight:900!important;
+  box-shadow:0 0 10px rgba(34,197,94,0.85),inset 0 0 0 1.5px #fef08a!important;
 }
-.winning-ball-blink{animation:winningBallOnlyBlink 0.7s infinite!important}
+.non-winning-dimmed{
+  opacity:0.42!important;
+  filter:brightness(0.82);
+}
+@keyframes winningBallOnlyBlink{
+  0%,49%{background:#9333ea;color:#ffffff;opacity:1}
+  50%,100%{background:#22c55e;color:#ffffff;opacity:1}
+}
+.winning-ball-blink{
+  animation:winningBallOnlyBlink 0.7s infinite!important;
+  opacity:1!important;font-weight:900!important;
+  box-shadow:0 0 12px rgba(250,204,21,0.95)!important;
+}
 
 .md{position:fixed;inset:0;background:rgba(2,20,24,0.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
 .md>div{background:#063b3b;border-radius:18px;padding:18px 16px;max-width:350px;width:100%;text-align:center;border:1.5px solid rgba(94,234,212,0.45)}
@@ -216,7 +229,7 @@ main{position:relative;max-width:480px;height:100vh;min-height:100vh;margin:0 au
 .tab-btn.active{background:#facc15;color:#090d16}
 </style></head><body><main>
 
-<div id="transition-loader" class="transition-loader-overlay" hidden>
+<div id="transition-loader" class="transition-loader-overlay" style="display:flex">
   <div class="transition-loader-spinner"></div>
   <div class="transition-loader-bar"></div>
   <div class="transition-loader-label" id="transition-loader-text">እባክዎ ይጠብቁ...</div>
@@ -266,7 +279,7 @@ main{position:relative;max-width:480px;height:100vh;min-height:100vh;margin:0 au
       <div class="val" id="st-players" style="color:#86efac">0</div>
     </div>
     <div class="stat-box-4">
-      <div class="lbl">ሊጀመር ነው</div>
+      <div class="lbl">ሰዓት</div>
       <div class="val" id="st-timer" style="color:#fef08a">30s</div>
     </div>
     <div class="stat-box-4">
@@ -356,7 +369,7 @@ const $=q=>document.querySelector(q),NC=600,MAX=4,POINT_COST_PER_CARD=10;
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 const SHUFFLE_DURATION_MS = 7000;
 const WINNER_MODAL_DURATION_MS = 10000;
-const TRANSITION_LOADER_MS = 1000;
+const TRANSITION_LOADER_MS = 1500;
 
 let uid="",tgName="",tgUsername="",tgId="",balance=0,userPoints=0,selectedCards=[];
 let cardPaymentSource={};
@@ -417,7 +430,7 @@ let renderedPreviewKey = "";
 
 const R=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-/* ~1s የሚያምር Loading በሽግግር ወቅት */
+/* ሁሉም ሽግግር እና የመጀመሪያ መግቢያ 1.5s Loading */
 function runSmoothTransitionLoader(labelText, onComplete) {
   const loaderEl = $('#transition-loader');
   const txtEl = $('#transition-loader-text');
@@ -1103,7 +1116,6 @@ window.addEventListener('touchstart', () => {
 window.addEventListener('touchend', () => { clearTimeout(pressTimer); });
 window.addEventListener('click', () => { if (canHearGameAudio()) ensureAudioContext(); }, { passive: true });
 
-/* Stake ሲነካ 1s loading ጋር ወደ ካርቴላ መምረጫ ያስገባል */
 function onStakeCardClick() {
   if (isGameRunning) {
     showTopAlert('እባክዎ ይህ ጨዋታ እስኪጨርስ ይጠብቁ!');
@@ -1114,7 +1126,7 @@ function onStakeCardClick() {
     return;
   }
 
-  runSmoothTransitionLoader('ካርቴላዎች እየተጫኑ ነው...', () => {
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
     currentScreen = 'pick';
     isWatchLiveMode = false;
     renderCardNumberGrid();
@@ -1123,7 +1135,7 @@ function onStakeCardClick() {
 }
 
 function returnToStakeScreen() {
-  runSmoothTransitionLoader('ወደ Stake በመመለስ ላይ...', () => {
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
     currentScreen = 'stake';
     isWatchLiveMode = false;
     updateUI();
@@ -1132,7 +1144,7 @@ function returnToStakeScreen() {
 
 function openWatchLivePage() {
   if (!isGameRunning) return;
-  runSmoothTransitionLoader('Live ጨዋታ በመጫን ላይ...', () => {
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
     isWatchLiveMode = true;
     currentScreen = 'live';
     gameLayoutInitialized = false;
@@ -1204,7 +1216,7 @@ async function onLobbyPlayClick() {
     serverPoolOrder = buildShuffledPool();
   }
 
-  runSmoothTransitionLoader('ጨዋታው በመጀመር ላይ...', async () => {
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', async () => {
     currentScreen = 'live';
     isWatchLiveMode = false;
     gameLayoutInitialized = false;
@@ -1263,7 +1275,7 @@ async function leaveGameRound() {
     activePlayersMap[uid].lastSeen = Date.now();
   }
 
-  runSmoothTransitionLoader('እየተመለሰ ነው...', async () => {
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', async () => {
     currentScreen = 'stake';
     if (!isGameRunning) {
       renderCardNumberGrid();
@@ -1317,7 +1329,7 @@ async function leaveGameRound() {
 function onPlayAgainClick() {
   clearTimeout(roundEndResetTimer);
   $('#winner-modal').hidden = true;
-  runSmoothTransitionLoader('አዲስ ዙር በመዘጋጀት ላይ...', () => {
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
     resetGame();
     if (hasFirebase()) {
       fbDelete('/sodo_bingo_room/cards').catch(() => {});
@@ -1410,10 +1422,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
   initBotRegisteredPlayer();
   bindGridScrollLock();
-  await preloadRoomStateFirst();
-  renderCardNumberGrid();
-  updateUI();
-  startMultiplayerSync();
+
+  /* ቦቱ በሰጠው ሊንክ ሲገባ 1.5s የሚያምር loading አሳይቶ ይከፍታል */
+  runSmoothTransitionLoader('እባክዎ ይጠብቁ...', async () => {
+    await preloadRoomStateFirst();
+    renderCardNumberGrid();
+    updateUI();
+    startMultiplayerSync();
+  });
 });
 
 function generateGameCode() {
@@ -2024,7 +2040,7 @@ function startCountdown() {
       updateCountdownBarWidth();
       lockCurrentDerashPool();
       if (selectedCards.length > 0) {
-        runSmoothTransitionLoader('ጨዋታው ተጀምሯል...', () => {
+        runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
           beginAutoGame();
         });
       } else {
@@ -2097,7 +2113,6 @@ function getActivePlayersCount() {
   return uniquePlayers.size;
 }
 
-/* 2 ተጫዋቾች እና ከዚያ በላይ ሲሆኑ ብቻ ጨዋታው ይቆጠራል */
 function hasEnoughPlayersForGame() {
   return getActivePlayersCount() >= MIN_PLAYERS_TO_START;
 }
@@ -2347,7 +2362,7 @@ function buildBoardMarkup(isPlayerWithCards) {
 
   const cardsListHtml = isPlayerWithCards
     ? `<div class="scrollable-cards-container" id="live-scrollable-cards">${cardsHtml}</div>`
-    : `<div class="spectator-wait-box"><div class="spectator-wait-msg">እባክዎ ይህ ጨዋታ እስኪጨርስ ይጠብቁ!</div></div>`;
+    : `<div class="spectator-wait-box"></div>`;
 
   let rightHtml = `
     <div class="right-panel">
@@ -2410,6 +2425,7 @@ function renderGameLayout() {
     let nums = getCardNumbers(cId);
     let winLines = winningLinesPerCard[cId] || [];
     let winningIndices = winLines.flat();
+    let hasWinningPatternOnCard = winningIndices.length > 0;
     let isLocked = !!lockedCards[cId];
 
     nums.forEach((n, idx) => {
@@ -2424,6 +2440,8 @@ function renderGameLayout() {
         cellClass = 'winning-ball-blink';
       } else if(isWinLine) {
         cellClass = 'winning-line-gold';
+      } else if(hasWinningPatternOnCard) {
+        cellClass = (isMarked ? 'marked-cell ' : '') + 'non-winning-dimmed';
       } else if(isMarked) {
         cellClass = 'marked-cell';
       }
@@ -2518,7 +2536,7 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
       stopShuffleSequence7s();
       bonusAmount = 0;
       localStorage.setItem('sodo_game_bonus', '0');
-      runSmoothTransitionLoader('ዙር ተጠናቋል...', () => {
+      runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
         resetGame();
       });
       if (hasFirebase()) {
@@ -2713,13 +2731,13 @@ function displaySharedWinnerModal(winInfo) {
 
             let cellStyle = '';
             if(isWinBall) {
-              cellStyle = 'animation: winningBallOnlyBlink 0.7s infinite;';
+              cellStyle = 'animation: winningBallOnlyBlink 0.7s infinite; opacity:1;';
             } else if(isWinLine) {
-              cellStyle = 'background-color:#16a34a; color:#ffffff;';
+              cellStyle = 'background-color:#16a34a; color:#ffffff; opacity:1; box-shadow:0 0 8px rgba(34,197,94,0.8);';
             } else if(isMarked) {
-              cellStyle = 'background:#22c55e; color:#ffffff;';
+              cellStyle = 'background:#22c55e; color:#ffffff; opacity:0.42;';
             } else {
-              cellStyle = 'background:#ffffff; color:#090d16;';
+              cellStyle = 'background:#ffffff; color:#090d16; opacity:0.38;';
             }
             let label = n === "FREE" ? "★" : n;
             return `<div class="win-big-cell" style="${cellStyle}">${label}</div>`;
@@ -2881,7 +2899,6 @@ function startMultiplayerSync() {
   syncTimer = setInterval(poll, 1000);
 }
 
-/* 4 ማዕዘን (0, 4, 20, 24) እንደ 1 አሸናፊ መስመር (Pattern Line) ይቆጠራል */
 function getCompletedPatternLinesContainingLatestBall(cardId, useAutoRule) {
   if (drawnBalls.length === 0) return null;
   const latestBall = drawnBalls[drawnBalls.length - 1];
@@ -3046,7 +3063,7 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
   clearTimeout(roundEndResetTimer);
   roundEndResetTimer = setTimeout(async () => {
     $('#winner-modal').hidden = true;
-    runSmoothTransitionLoader('ወደ Stake በመመለስ ላይ...', () => {
+    runSmoothTransitionLoader('እባክዎ ይጠብቁ...', () => {
       resetGame();
     });
     if (hasFirebase()) {
