@@ -78,8 +78,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .act-play{background:linear-gradient(135deg,#22c55e,#15803d)}
 .act-leave{background:linear-gradient(135deg,#ff4d4d,#dc2626)}
 
-.waiting-lobby-banner{background:linear-gradient(135deg,#0f766e,#115e59);border:1.5px solid #fde047;border-radius:10px;padding:7px 10px;text-align:center;font-size:12px;font-weight:900;color:#fef08a;flex-shrink:0}
-
 .lobby-purchased-label{font-size:11px;font-weight:800;color:#e2e8f0;flex-shrink:0}
 .lobby-cards-2x2{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow-y:auto;overflow-anchor:none;padding-right:2px;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-content:start}
 .lobby-mini-card{background:linear-gradient(180deg,#0e5858,#094040);border-radius:10px;padding:5px;border:1.5px solid rgba(94,234,212,0.35);display:flex;flex-direction:column;box-shadow:0 3px 10px rgba(0,0,0,0.25)}
@@ -146,10 +144,10 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .card-locked-x{font-size:48px;font-weight:900;color:#ff4d4d;line-height:1}
 .card-locked-txt{font-size:11.5px;font-weight:900;color:#fecaca;margin-top:2px}
 
-.winning-line-gold{background:linear-gradient(135deg,#22c55e,#15803d)!important;color:#ffffff!important;opacity:1!important;box-shadow:0 0 8px rgba(34,197,94,0.85)!important}
+.winning-line-gold{background:linear-gradient(135deg,#22c55e,#15803d)!important;color:#ffffff!important}
 @keyframes winningBallOnlyBlink{
-  0%,49%{background:#9333ea;color:#ffffff;box-shadow:0 0 12px #e9d5ff;opacity:1}
-  50%,100%{background:#22c55e;color:#ffffff;opacity:1}
+  0%,49%{background:#9333ea;color:#ffffff;box-shadow:0 0 12px #e9d5ff}
+  50%,100%{background:#22c55e;color:#ffffff}
 }
 .winning-ball-blink{animation:winningBallOnlyBlink 0.7s infinite!important}
 
@@ -163,8 +161,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .win-board-title{font-size:11.5px;font-weight:900;color:#f8fafc;margin-bottom:6px}
 .win-big-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .win-big-header{font-size:11px;font-weight:900;text-align:center;padding:4px 0;border-radius:5px;color:#fff}
-.win-big-cell{font-size:12.5px;text-align:center;padding:7px 0;border-radius:5px;font-weight:900;transition:opacity 0.2s ease}
-.win-dimmed-cell{opacity:0.55!important}
+.win-big-cell{font-size:12.5px;text-align:center;padding:7px 0;border-radius:5px;font-weight:900}
 .play-again-btn{width:100%;margin-top:8px;background:linear-gradient(135deg,#fb923c,#ea580c);color:#ffffff;border:1.5px solid #fef08a;border-radius:11px;padding:11px 14px;font-size:14.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(234,88,12,0.5)}
 
 .input-field{width:100%;padding:8px;border-radius:7px;border:1px solid rgba(94,234,212,0.35);background:#032222;color:var(--ink);margin-bottom:8px;box-sizing:border-box;font-size:12.5px;font-family:inherit}
@@ -181,13 +178,13 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 <div class="brand-top-bar" id="brand-top-bar">
   <div class="user-avatar-circle" id="user-avatar-letter">U</div>
   <div class="wallet-pill-box">
-    <span>💳 <span id="top-bal-val">0.00</span></span>
+    <span>💰 <span id="top-bal-val">0.00</span></span>
     <span class="wallet-divider"></span>
     <span>🪙 <span id="top-pts-val">0</span></span>
   </div>
 </div>
 
-<section id="stake-screen" class="stake-screen" hidden>
+<section id="stake-screen" class="stake-screen">
   <h2 class="stake-screen-title">Please Choose Your Stake</h2>
 
   <div class="stake-select-card" id="stake-select-card" onclick="onStakeCardClick()">
@@ -210,7 +207,7 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
   </button>
 </section>
 
-<section id="card-pick-screen" class="card-pick-screen">
+<section id="card-pick-screen" class="card-pick-screen" hidden>
   <div class="pick-top-4">
     <div class="stat-box-4">
       <div class="lbl">ተጫዋቾች</div>
@@ -324,11 +321,9 @@ let autoWinDelayTimer = null;
 let shuffleAnimTimer = null;
 let alertBannerTimer = null;
 
-let currentScreen = 'pick';
+let currentScreen = 'stake';
 let isWatchLiveMode = false;
 let isShufflingPhase = false;
-let waitingForCountdownInLobby = false;
-let pendingNextRoundReset = false;
 
 let drawnBalls = [];
 let lastStepIndexProcessed = -1;
@@ -575,31 +570,60 @@ function canHearGameAudio() {
   return soundEnabled && isGameRunning && currentScreen === 'live' && selectedCards.length > 0 && !isWatchLiveMode;
 }
 
-/* ተጫዋች በእጁ ምልክት ሲያደርግ የሚሰማ ረጋ ያለ እና ዝቅተኛ ድምፅ */
 function playFunManualMarkSound() {
   if (!soundEnabled || isWatchLiveMode) return;
   const ctx = ensureAudioContext();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, now);
-    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.07);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.1);
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(587.33, now);
+    osc1.frequency.exponentialRampToValueAtTime(987.77, now + 0.09);
+    gain1.gain.setValueAtTime(0.001, now);
+    gain1.gain.linearRampToValueAtTime(0.28, now + 0.015);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.14);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(1174.66, now + 0.055);
+    gain2.gain.setValueAtTime(0.001, now + 0.055);
+    gain2.gain.linearRampToValueAtTime(0.2, now + 0.07);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.055);
+    osc2.stop(now + 0.19);
   } catch (_) {}
 }
 
-/* ጨዋታ ሲጀመር የሚሰማው ድምፅ እንዳይሰማ ጠፍቷል */
 function playShuffleSound() {
-  return;
+  if (!soundEnabled || isWatchLiveMode || selectedCards.length === 0) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  try {
+    const notes = [440, 554.37, 659.25, 880];
+    notes.forEach((freq, idx) => {
+      const start = ctx.currentTime + idx * 0.12;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.12);
+    });
+  } catch (_) {}
 }
 
 function syncControlButtonsUI() {
@@ -677,12 +701,12 @@ function playCountdownTickTone() {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(1046.5, start);
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(0.24, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.13);
+    gain.gain.linearRampToValueAtTime(0.32, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(start);
-    osc.stop(start + 0.14);
+    osc.stop(start + 0.15);
   } catch (_) {}
 }
 
@@ -972,7 +996,6 @@ async function removeLastSelectedCard() {
   const lastCard = selectedCards[selectedCards.length - 1];
   lastCardPickTs = Date.now();
   await refundSingleCardSelection(lastCard);
-  if (selectedCards.length === 0) waitingForCountdownInLobby = false;
   renderCardNumberGrid();
   updateUI();
 }
@@ -984,12 +1007,10 @@ async function removeAllSelectedCards() {
   for (const cId of copyCards) {
     await refundSingleCardSelection(cId);
   }
-  waitingForCountdownInLobby = false;
   renderCardNumberGrid();
   updateUI();
 }
 
-/* Play ሲነካ ወደ ውጭ ሳይወጣ እዚያው ውስጥ ቆጠራውን እያሳየ ይጠብቃል፤ 30s ሲያልቅ ብቻ ይጀምራል */
 async function onLobbyPlayClick() {
   if (isGameRunning) return;
   if (selectedCards.length === 0) {
@@ -1002,10 +1023,10 @@ async function onLobbyPlayClick() {
   if (!Array.isArray(serverPoolOrder) || serverPoolOrder.length !== 75) {
     serverPoolOrder = buildShuffledPool();
   }
-
-  waitingForCountdownInLobby = true;
-  currentScreen = 'pick';
+  currentScreen = 'live';
   isWatchLiveMode = false;
+  gameLayoutInitialized = false;
+  updateUI();
 
   if (hasEnoughPlayersForGame()) {
     if (!localCountdownDeadline || localCountdownDeadline <= Date.now()) {
@@ -1029,10 +1050,7 @@ async function onLobbyPlayClick() {
         lastWinInfo: null
       });
     }
-  } else {
-    showTopAlert('ቢያንስ 2 ተጫዋቾች ሲኖሩ 30s ቆጠራ ይጀምራል');
   }
-  updateUI();
 }
 
 async function leaveGameRound() {
@@ -1047,8 +1065,7 @@ async function leaveGameRound() {
   winningLinesPerCard = {};
   isWatchLiveMode = false;
   isShufflingPhase = false;
-  waitingForCountdownInLobby = false;
-  currentScreen = 'pick';
+  currentScreen = 'stake';
   gameLayoutInitialized = false;
 
   cardsToRelease.forEach(cId => {
@@ -1108,33 +1125,14 @@ async function leaveGameRound() {
   }
 }
 
-/* Play Again ሲነካ ብቻ ወደ ቀጣዩ ይወስዳል */
-async function onPlayAgainClick() {
+function onPlayAgainClick() {
   $('#winner-modal').hidden = true;
-  clearTimeout(roundEndResetTimer);
-  roundEndResetTimer = null;
-  pendingNextRoundReset = false;
-
-  if (hasFirebase() && isGameRunning) {
-    await fbDelete('/sodo_bingo_room/cards').catch(() => {});
-    await fbSet('/sodo_bingo_room/game', {
-      status: 'idle',
-      gameCode: '',
-      countdownEnd: null,
-      roundStart: null,
-      pool: null,
-      lockedDerash: null,
-      stake: stakeAmount,
-      patternLines: requiredPatternLines,
-      bonus: 0,
-      pointsPerCard: pointsPerCard,
-      callIntervalSec: callIntervalSec,
-      winnerDeclared: false,
-      lastWinInfo: null
-    }).catch(() => {});
+  if (!isGameRunning) {
+    currentScreen = 'stake';
+    isWatchLiveMode = false;
+    isShufflingPhase = false;
+    updateUI();
   }
-
-  resetGame();
 }
 
 async function preloadRoomStateFirst() {
@@ -1174,7 +1172,7 @@ async function preloadRoomStateFirst() {
       } else if (g && g.status === 'countdown' && g.countdownEnd && enoughPlayers) {
         const rawEnd = Number(g.countdownEnd);
         localCountdownDeadline = rawEnd > Date.now() ? rawEnd : Date.now() + 30000;
-        currentScreen = 'pick';
+        if (selectedCards.length > 0 && hasSufficientFundsForPick()) currentScreen = 'pick';
         startCountdown();
       }
     }
@@ -1580,7 +1578,6 @@ $('#grid').onclick = e => {
       updatePoints(nextPts);
       updateBalance(Number(balance) + stakeAmount);
     }
-    if (selectedCards.length === 0) waitingForCountdownInLobby = false;
     if (activePlayersMap[uid]) {
       activePlayersMap[uid].cardIds = selectedCards.slice();
       activePlayersMap[uid].cardCount = selectedCards.length;
@@ -1642,6 +1639,7 @@ $('#grid').onclick = e => {
   } else {
     pendingPickLocks.delete(no);
     showTopAlert('ባላንስ ወይም Coin የለም');
+    if (selectedCards.length === 0) currentScreen = 'stake';
     updateUI();
     return;
   }
@@ -1812,7 +1810,6 @@ function startCountdown() {
       isCountingDown = false;
       lastCountdownTickSec = null;
       localCountdownDeadline = null;
-      waitingForCountdownInLobby = false;
       timeLeft = 0;
       $('#st-timer').textContent = '0s';
       $('#stake-card-timer').textContent = '0:00';
@@ -1943,7 +1940,7 @@ function updateUI() {
     isWatchLiveMode = false;
   }
   if (!isGameRunning && currentScreen === 'live') {
-    currentScreen = 'pick';
+    currentScreen = 'stake';
     isWatchLiveMode = false;
   }
 
@@ -2039,16 +2036,12 @@ function renderLobbyPreview() {
   }
 
   container.hidden = false;
-  const nextKey = selectedCards.join(',') + '|' + (waitingForCountdownInLobby ? 'wait' : 'pick');
+  const nextKey = selectedCards.join(',');
   if (renderedPreviewKey === nextKey && container.querySelector('.lobby-cards-2x2')) {
     return;
   }
 
   renderedPreviewKey = nextKey;
-  const waitBannerHtml = waitingForCountdownInLobby
-    ? `<div class="waiting-lobby-banner">ቆጠራው እስኪያልቅ እየተጠበቀ ነው... (${isCountingDown && hasEnoughPlayersForGame() ? timeLeft + 's' : '30s'})</div>`
-    : '';
-
   let cardsHtml = selectedCards.map(cId => {
     let nums = getCardNumbers(cId);
     return `
@@ -2076,7 +2069,6 @@ function renderLobbyPreview() {
       <button type="button" class="lobby-act-btn act-play" onclick="onLobbyPlayClick()">Play</button>
       <button type="button" class="lobby-act-btn act-leave" onclick="leaveGameRound()">Leave</button>
     </div>
-    ${waitBannerHtml}
     <div class="lobby-purchased-label">Your Purchased Cards (${selectedCards.length}/${MAX}):</div>
     <div class="lobby-cards-2x2">${cardsHtml}</div>
   `;
@@ -2339,10 +2331,9 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
 async function beginAutoGame() {
   if(selectedCards.length === 0 || isGameRunning || !hasEnoughPlayersForGame()) return;
   ensureAudioContext();
-  waitingForCountdownInLobby = false;
   const lockedPool = lockCurrentDerashPool();
   if (!currentGameCode) currentGameCode = generateGameCode();
-  const shuffleDurationMs = 1500;
+  const shuffleDurationMs = 1200;
   const playStartTs = Date.now() + shuffleDurationMs;
   const sharedPool = buildShuffledPool();
 
@@ -2375,7 +2366,6 @@ async function beginAutoGame() {
 
 function startSynchronizedRoundFromServer(gameState) {
   if (isGameRunning || !hasEnoughPlayersForGame()) return;
-  waitingForCountdownInLobby = false;
   if (typeof gameState.lockedDerash === 'number' && gameState.lockedDerash > 0) {
     roundLockedDerash = Number(gameState.lockedDerash);
   } else {
@@ -2410,7 +2400,6 @@ function startBallTickerLoop(playShuffleFirst) {
   clearTimeout(shuffleAnimTimer);
   isGameRunning = true;
   isCountingDown = false;
-  waitingForCountdownInLobby = false;
   lastCountdownTickSec = null;
   winnerDeclaredForRound = false;
   pendingWinData = null;
@@ -2428,13 +2417,14 @@ function startBallTickerLoop(playShuffleFirst) {
     currentScreen = 'live';
     isWatchLiveMode = false;
   } else {
-    currentScreen = 'pick';
+    currentScreen = 'stake';
     isWatchLiveMode = false;
   }
 
   const waitShuffleMs = playShuffleFirst && roundStartTimestamp ? Math.max(0, roundStartTimestamp - Date.now()) : 0;
   if (waitShuffleMs > 0 && currentScreen === 'live') {
     isShufflingPhase = true;
+    playShuffleSound();
     updateUI();
     shuffleAnimTimer = setTimeout(() => {
       isShufflingPhase = false;
@@ -2453,7 +2443,6 @@ function startBallTickerLoop(playShuffleFirst) {
   }, 200);
 }
 
-/* አሸናፊ ሲታይ ያሸነፈበት መስመር ደማቅ ሆኖ ሌሎች ፈዘዝ እንዲሉ ያደርጋል */
 function displaySharedWinnerModal(winInfo) {
   if (!winInfo || !winInfo.signature) return;
   if (!canSeeLiveOrGameWinner()) return;
@@ -2494,20 +2483,17 @@ function displaySharedWinnerModal(winInfo) {
             let isMarked = n === "FREE" || drawnBalls.includes(n);
 
             let cellStyle = '';
-            let dimClass = '';
             if(isWinBall) {
               cellStyle = 'animation: winningBallOnlyBlink 0.7s infinite;';
             } else if(isWinLine) {
-              cellStyle = 'background-color:#16a34a; color:#ffffff; opacity:1;';
+              cellStyle = 'background-color:#16a34a; color:#ffffff;';
             } else if(isMarked) {
               cellStyle = 'background:#22c55e; color:#ffffff;';
-              dimClass = 'win-dimmed-cell';
             } else {
               cellStyle = 'background:#ffffff; color:#090d16;';
-              dimClass = 'win-dimmed-cell';
             }
             let label = n === "FREE" ? "★" : n;
-            return `<div class="win-big-cell ${dimClass}" style="${cellStyle}">${label}</div>`;
+            return `<div class="win-big-cell" style="${cellStyle}">${label}</div>`;
           }).join('')}
         </div>
       </div>
@@ -2560,7 +2546,7 @@ function startMultiplayerSync() {
       }
     }
 
-    if (!recentPickGrace && pendingPickLocks.size === 0 && stashedRoundCards.length === 0 && !isGameRunning && !pendingNextRoundReset) {
+    if (!recentPickGrace && pendingPickLocks.size === 0 && stashedRoundCards.length === 0 && !isGameRunning) {
       const dbMine = (roomData.cards && typeof roomData.cards === 'object')
         ? Array.from(new Set(
             Object.entries(roomData.cards)
@@ -2610,7 +2596,7 @@ function startMultiplayerSync() {
 
     const enoughPlayers = hasEnoughPlayersForGame();
 
-    if (!isGameRunning && g && g.status === 'playing' && g.roundStart && enoughPlayers && !pendingNextRoundReset) {
+    if (!isGameRunning && g && g.status === 'playing' && g.roundStart && enoughPlayers) {
       startSynchronizedRoundFromServer(g);
     } else if (isGameRunning && g && g.status === 'playing' && g.roundStart) {
       if (Array.isArray(g.pool) && g.pool.length === 75) {
@@ -2618,7 +2604,7 @@ function startMultiplayerSync() {
         roundStartTimestamp = Number(g.roundStart);
         syncDrawnBallsFromServerClock(true);
       }
-    } else if (!isGameRunning && enoughPlayers && !pendingNextRoundReset) {
+    } else if (!isGameRunning && enoughPlayers) {
       const serverEnd = (g && g.countdownEnd) ? Number(g.countdownEnd) : 0;
       if (serverEnd > Date.now()) {
         if (!localCountdownDeadline || Math.abs(localCountdownDeadline - serverEnd) > 1500) {
@@ -2649,7 +2635,7 @@ function startMultiplayerSync() {
       updateCountdownBarWidth();
     }
 
-    if (g && g.status === 'finished' && !pendingWinData && !pendingNextRoundReset) {
+    if (g && g.status === 'finished' && !pendingWinData) {
       clearInterval(gameInterval);
       if ($('#winner-modal').hidden) {
         bonusAmount = 0;
@@ -2778,7 +2764,6 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
   if (winnerDeclaredForRound || pendingWinData) return;
   winnerDeclaredForRound = true;
   pendingWinData = winners.slice();
-  pendingNextRoundReset = true;
   clearInterval(gameInterval);
   clearTimeout(autoWinDelayTimer);
   clearTimeout(shuffleAnimTimer);
@@ -2824,6 +2809,30 @@ async function handleWinners(winners, overrideHandle=null, awardToCurrentUser=tr
   if (awardToCurrentUser) {
     updateBalance(Number(balance) + Number(totalAwardedToMe));
   }
+
+  clearTimeout(roundEndResetTimer);
+  roundEndResetTimer = setTimeout(async () => {
+    $('#winner-modal').hidden = true;
+    resetGame();
+    if (hasFirebase()) {
+      await fbDelete('/sodo_bingo_room/cards');
+      await fbSet('/sodo_bingo_room/game', {
+        status: 'idle',
+        gameCode: '',
+        countdownEnd: null,
+        roundStart: null,
+        pool: null,
+        lockedDerash: null,
+        stake: stakeAmount,
+        patternLines: requiredPatternLines,
+        bonus: 0,
+        pointsPerCard: pointsPerCard,
+        callIntervalSec: callIntervalSec,
+        winnerDeclared: false,
+        lastWinInfo: null
+      });
+    }
+  }, 4000);
 }
 
 function resetGame() {
@@ -2837,9 +2846,7 @@ function resetGame() {
   isCountingDown = false;
   isWatchLiveMode = false;
   isShufflingPhase = false;
-  waitingForCountdownInLobby = false;
-  pendingNextRoundReset = false;
-  currentScreen = 'pick';
+  currentScreen = 'stake';
   lastCountdownTickSec = null;
   winnerDeclaredForRound = false;
   pendingWinData = null;
