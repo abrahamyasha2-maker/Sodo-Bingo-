@@ -63,7 +63,6 @@ main{position:relative;max-width:480px;height:100dvh;margin:0 auto;padding:6px 1
 .back-to-stake-btn{background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid #7dd3fc;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(2,132,199,0.4)}
 .bonus-pill{background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #bae6fd;color:#ffffff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(37,99,235,0.4)}
 
-/* 1-600 ካርቴላዎች ሲሸበልሉ ምንም ሳይጠፋ በቅፅበት ምልክት የሚያደርጉ */
 .grid{flex:1 1 56%;min-height:125px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow-y:auto;overflow-anchor:none;padding:5px 6px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translateZ(0);will-change:scroll-position}
 .n{width:100%;aspect-ratio:1.3;min-height:30px;border-radius:10px;border:1px solid rgba(153,246,228,0.36);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:-0.2px;cursor:pointer;background:linear-gradient(160deg,#0f6b6b 0%,#084242 100%);color:#f8fafc;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,0.25);transition:none;transform:translateZ(0);backface-visibility:hidden}
 .n:active{transform:scale(0.95) translateZ(0)}
@@ -863,7 +862,6 @@ function bindGridScrollLock() {
   }
 }
 
-/* 1-600 ቁጥሮች ሲሸበልሉ ምንም ሳይጠፋ እና በቅፅበት ቀለም እንዲቀይሩ */
 function renderCardNumberGrid() {
   const gridEl = $('#grid');
   if (!gridEl) return;
@@ -1013,7 +1011,6 @@ async function removeAllSelectedCards() {
   updateUI();
 }
 
-/* Play ሲነካ ወደ ጨዋታ ክፍል ያስገባል፤ ውጭ ያለው ቆጠራ ሲያልቅ shuffling አድርጎ መጥራት ይጀምራል */
 async function onLobbyPlayClick() {
   if (isGameRunning) return;
   if (selectedCards.length === 0) {
@@ -1542,7 +1539,6 @@ function renderAdminRequests(){
   }
 }
 
-/* ካርቴላ ሲነካ ምንም መዘግየት ሳይኖር በቅፅበት ምልክት ያደርጋል */
 $('#grid').onclick = e => {
   if(isGameRunning) {
     updateUI();
@@ -1735,7 +1731,10 @@ async function pushMyPresence() {
 function buildShuffledPool() {
   let pool = [];
   for (let i = 1; i <= 75; i++) pool.push(i);
-  pool.sort(() => Math.random() - 0.5);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
   return pool;
 }
 
@@ -1771,7 +1770,6 @@ function handleCountdownTick(rem) {
   }
 }
 
-/* ውጭ ቆጥሮ ሲያልቅ ሁሉም ወደ ጨዋታው ገብተው shuffling ለሁሉም ይጀምራል */
 function startCountdown() {
   if (isGameRunning || !hasEnoughPlayersForGame()) {
     clearInterval(countdownInterval);
@@ -2296,7 +2294,6 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
     lastStepIndexProcessed = currentStepIdx;
     updateUI();
 
-    /* Automatic ሲሆን አሸናፊ ቁጥር ከወጣ ከ 1 ሰከንድ በኋላ BINGO! ይላል */
     if (autoMarkEnabled && selectedCards.length > 0 && !isWatchLiveMode) {
       scheduleAutoWinCheckAfter1Sec();
     } else if (isGameRunning && !winnerDeclaredForRound && !pendingWinData) {
@@ -2331,7 +2328,6 @@ function syncDrawnBallsFromServerClock(shouldAnnounce) {
   }
 }
 
-/* ውጭ ቆጥሮ ሲያልቅ ሁሉም ሲገቡ shuffling ለሁሉም ይጀምራል */
 async function beginAutoGame() {
   if(selectedCards.length === 0 || isGameRunning || !hasEnoughPlayersForGame()) return;
   ensureAudioContext();
@@ -2684,7 +2680,6 @@ function getCompletedPatternLinesContainingLatestBall(cardId, useAutoRule) {
   return { lines: completedLines, idxs: mergedIndices, latestBall: latestBall };
 }
 
-/* Automatic ሲሆን winning ball ከወጣ ከ 1 ሰከንድ (1000ms) በኋላ BINGO! ማለት */
 function scheduleAutoWinCheckAfter1Sec() {
   clearTimeout(autoWinDelayTimer);
   autoWinDelayTimer = setTimeout(() => {
@@ -2864,6 +2859,7 @@ function resetGame() {
   pendingPickLocks.clear();
   stashedRoundCards = [];
   allTakenCards = {};
+  activePlayersMap = {};
   drawnBalls = [];
   lastStepIndexProcessed = -1;
   manualMarkedByCard = {};
